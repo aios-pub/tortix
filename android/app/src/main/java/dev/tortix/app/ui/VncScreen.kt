@@ -83,20 +83,25 @@ fun VncScreen(onExit: () -> Unit, diagnose: () -> String = { "" }) {
         client.onServerInit = { _, _, _ -> status = null }
         val job = scope.launch(Dispatchers.IO) {
             // Xvnc and the desktop services come up one after another, so the first
-            // connect can land before the server listens: retry for ~40s, then give
-            // up with a manual retry button instead of a dead screen.
+            // connect can land before the server listens: retry for a while, then
+            // give up with a manual retry button instead of a dead screen.
             var attempts = 0
             while (true) {
                 val reason = client.start() // blocks; null = clean stop
                 if (reason == null) break   // stop() called (leaving the screen)
                 attempts += 1
+                status = if (attempts >= 20) {
+                    context.getString(R.string.vnc_failed, "127.0.0.1:5901", reason)
+                } else {
+                    context.getString(R.string.vnc_retrying, attempts, reason)
+                }
+                // Surface the automatic diagnostics after the first few failures —
+                // no need to wait for the final give-up.
+                if (attempts >= 2) diag = runCatching { diagnose() }.getOrDefault("")
                 if (attempts >= 20) {
-                    status = context.getString(R.string.vnc_failed, "127.0.0.1:5901", reason)
-                    diag = runCatching { diagnose() }.getOrDefault("")
                     gaveUp = true
                     break
                 }
-                status = context.getString(R.string.vnc_retrying, attempts, reason)
                 delay(1500)
             }
         }
@@ -184,15 +189,15 @@ fun VncScreen(onExit: () -> Unit, diagnose: () -> String = { "" }) {
                             style = MaterialTheme.typography.bodySmall,
                             modifier = Modifier.padding(top = 8.dp),
                         )
-                        if (diag.isNotBlank()) {
-                            Text(
-                                diag,
-                                color = Color(0xFFCCCCCC),
-                                style = MaterialTheme.typography.bodySmall,
-                                fontFamily = FontFamily.Monospace,
-                                modifier = Modifier.padding(top = 8.dp),
-                            )
-                        }
+                    }
+                    if (diag.isNotBlank()) {
+                        Text(
+                            diag,
+                            color = Color(0xFFCCCCCC),
+                            style = MaterialTheme.typography.bodySmall,
+                            fontFamily = FontFamily.Monospace,
+                            modifier = Modifier.padding(top = 8.dp),
+                        )
                     }
                 }
             }

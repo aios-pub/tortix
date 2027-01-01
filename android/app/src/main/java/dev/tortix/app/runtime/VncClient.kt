@@ -44,7 +44,9 @@ class VncClient(private val host: String, private val port: Int) {
         try {
             socket = Socket().apply {
                 tcpNoDelay = true
-                connect(InetSocketAddress(host, port), 5000)
+                // Loopback: a healthy connect returns in milliseconds; 3s is ample
+                // and keeps the retry cycle fast on the failure path.
+                connect(InetSocketAddress(host, port), 3000)
             }
             din = DataInputStream(BufferedInputStream(socket!!.getInputStream(), 65536))
             dout = DataOutputStream(BufferedOutputStream(socket!!.getOutputStream(), 65536))

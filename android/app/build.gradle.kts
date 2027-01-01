@@ -18,8 +18,8 @@ android {
         // through app stores.
         minSdk = 28
         targetSdk = 28
-        versionCode = 10
-        versionName = "0.1.10"
+        versionCode = 11
+        versionName = "0.1.11"
 
         ndk {
             // The rootfs images and proot are arm64 only.

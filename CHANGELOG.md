@@ -4,6 +4,14 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions are semver-ish (pre-1.0: breaking changes bump the minor version).
 
+## [0.1.11] - 2027-01-02
+
+### Improved
+
+- The viewer's automatic diagnostics now appear from the second failed connect
+  instead of only after the final give-up, and the per-attempt connect timeout
+  is shortened (loopback) so the retry cycle is faster.
+
 ## [0.1.10] - 2027-01-02
 
 ### Fixed
