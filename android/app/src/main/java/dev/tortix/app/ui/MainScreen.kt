@@ -40,6 +40,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
@@ -54,6 +55,7 @@ import dev.tortix.app.BuildConfig
 import dev.tortix.app.R
 import dev.tortix.app.runtime.TortixRuntime
 import dev.tortix.app.runtime.Settings as AppSettings
+import kotlinx.coroutines.delay
 
 private fun formatBytes(bytes: Long): String = when {
     bytes >= 1L shl 30 -> "%.1f GB".format(bytes / (1L shl 30).toDouble())
@@ -73,6 +75,7 @@ fun MainScreen(vm: TortixViewModel = viewModel(), autoStart: Boolean = false, im
     val context = LocalContext.current
     val view = LocalView.current
     var showLogs by rememberSaveable { mutableStateOf(false) }
+    var showViewer by remember { mutableStateOf(false) }
     var imageUrl by rememberSaveable { mutableStateOf(vm.settings.imageUrl) }
     var sessionMode by remember { mutableStateOf(vm.sessionMode) }
     var storageGranted by remember {
@@ -105,8 +108,11 @@ fun MainScreen(vm: TortixViewModel = viewModel(), autoStart: Boolean = false, im
         if (state is TortixRuntime.State.Running) {
             view.keepScreenOn = true
             if (autoStart && sessionMode == AppSettings.MODE_DESKTOP) vm.openDesktop()
+            // In-app display: take over the screen with the built-in viewer.
+            if (sessionMode == AppSettings.MODE_APP) showViewer = true
         } else {
             view.keepScreenOn = false
+            showViewer = false
         }
         // Startup failure: auto-expand the log card so the cause is visible
         // instead of a silent failure.
@@ -126,6 +132,12 @@ fun MainScreen(vm: TortixViewModel = viewModel(), autoStart: Boolean = false, im
             )
         },
     ) { padding ->
+        if (showViewer && sessionMode == AppSettings.MODE_APP) {
+            // Fullscreen in-app desktop; the viewer's back button returns here
+            // without stopping Linux, so the Web address below stays copyable.
+            VncScreen(onExit = { showViewer = false })
+            return@Scaffold
+        }
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(padding),
             verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -139,6 +151,7 @@ fun MainScreen(vm: TortixViewModel = viewModel(), autoStart: Boolean = false, im
                     onStop = vm::stop,
                     onOpenDesktop = vm::openDesktop,
                     onOpenWeb = vm::openWebDesktop,
+                    onShowDesktop = { showViewer = true },
                 )
             }
             if (!installed || installState.busy || installState is InstallState.Failed) {
@@ -190,6 +203,7 @@ private fun StatusCard(
     onStop: () -> Unit,
     onOpenDesktop: () -> Unit,
     onOpenWeb: () -> Unit,
+    onShowDesktop: () -> Unit,
 ) {
     Card(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -230,6 +244,9 @@ private fun StatusCard(
                 if (state is TortixRuntime.State.Running) {
                     when (sessionMode) {
                         AppSettings.MODE_WEB -> Button(onClick = onOpenWeb, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.action_open_web)) }
+                        // The viewer usually covers this card already; the button brings it
+                        // back after the user backed out to reach the Web address below.
+                        AppSettings.MODE_APP -> Button(onClick = onShowDesktop, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.action_open_desktop)) }
                         AppSettings.MODE_DESKTOP -> Button(onClick = onOpenDesktop, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.action_open_desktop)) }
                     }
                     OutlinedButton(onClick = onStop, enabled = !busy, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.action_stop)) }
@@ -239,8 +256,26 @@ private fun StatusCard(
                     }
                 }
             }
-            if (state is TortixRuntime.State.Running && sessionMode == AppSettings.MODE_WEB) {
-                Text(webUrl, style = MaterialTheme.typography.bodyMedium, fontFamily = FontFamily.Monospace)
+            if (state is TortixRuntime.State.Running && (sessionMode == AppSettings.MODE_WEB || sessionMode == AppSettings.MODE_APP)) {
+                // The in-app session is the same browser-accessible desktop, so the
+                // noVNC address stays valid and copyable in both modes.
+                val clipboard = LocalClipboardManager.current
+                var copied by remember { mutableStateOf(false) }
+                LaunchedEffect(copied) {
+                    if (copied) {
+                        delay(2000)
+                        copied = false
+                    }
+                }
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(webUrl, style = MaterialTheme.typography.bodyMedium, fontFamily = FontFamily.Monospace, modifier = Modifier.weight(1f))
+                    OutlinedButton(onClick = {
+                        clipboard.setText(AnnotatedString(webUrl))
+                        copied = true
+                    }, enabled = !copied) {
+                        Text(stringResource(if (copied) R.string.copied_hint else R.string.action_copy_web))
+                    }
+                }
                 Text(stringResource(R.string.web_url_hint), style = MaterialTheme.typography.bodySmall)
             }
         }

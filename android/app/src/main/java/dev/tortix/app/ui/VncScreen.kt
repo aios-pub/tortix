@@ -93,7 +93,7 @@ fun VncScreen(onExit: () -> Unit) {
                     contentScale = ContentScale.Fit,
                     modifier = Modifier
                         .fillMaxSize()
-                        .onSizeChanged { }
+                        .onSizeChanged { viewSize = it }
                         .pointerInput(bmp) {
                             awaitEachGesture {
                                 val down = awaitFirstDown()

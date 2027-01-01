@@ -4,6 +4,19 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions are semver-ish (pre-1.0: breaking changes bump the minor version).
 
+## [0.1.7] - 2027-01-01
+
+### Fixed
+
+- **"App 内显示" now actually shows the desktop in-app** — the built-in VNC viewer
+  (VncScreen) existed since 0.1.4 but was never wired into the UI, so selecting the
+  mode ran the session with nothing on screen. The viewer now takes over the screen
+  while running; its back button returns to the app without stopping Linux. Also
+  fixed the viewer's touch coordinate mapping (the view size was never captured,
+  which broke drag and right-click).
+- The Web address of the same desktop is now shown with a copy button while running
+  in both "App 内显示" and "Web 桌面" modes, so the browser client stays reachable.
+
 ## [0.1.6] - 2027-01-01
 
 ### Changed

@@ -14,6 +14,8 @@
     <string name="action_stop">停止</string>
     <string name="action_open_desktop">打开桌面</string>
     <string name="action_open_web">在浏览器中打开</string>
+    <string name="action_copy_web">复制 Web 地址</string>
+    <string name="copied_hint">已复制</string>
     <string name="web_url_hint">设备上的浏览器可直接打开上面的地址；电脑上先执行 adb forward tcp:6080 tcp:6080，再访问同一地址。</string>
     <string name="action_install_image">安装系统镜像</string>
     <string name="action_pick_image">选择镜像文件（.tar.zst）</string>
@@ -37,7 +39,7 @@
     <string name="session_mode_desktop_desc">桌面显示在 Termux:X11 里（需先安装 Termux:X11，可在设置中一键安装）。</string>
     <string name="session_mode_web_desc">桌面运行在 Linux 内部的 Xvnc 中，通过 noVNC 在任意浏览器里打开（本机浏览器，或电脑经 adb forward / 端口转发访问）。</string>
     <string name="session_mode_none_desc">不启动桌面，只在后台运行 Linux 服务，用 tortixctl 管理。</string>
-    <string name="session_mode_app_desc">桌面直接显示在 App 内（内置 VNC 客户端连接 Xvnc），无需 Termux:X11，无需浏览器。
+    <string name="session_mode_app_desc">桌面直接显示在 App 内（内置 VNC 客户端连接 Xvnc），无需安装任何其它软件。运行后也可复制 Web 地址在浏览器打开同一桌面。
     </string>
     <string name="settings_autostart">开机自动启动</string>
     <string name="settings_autostart_desc">设备开机后自动启动 Linux</string>
