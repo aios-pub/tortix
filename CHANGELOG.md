@@ -4,6 +4,17 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions are semver-ish (pre-1.0: breaking changes bump the minor version).
 
+## [0.1.10] - 2027-01-02
+
+### Fixed
+
+- The last leftover Termux:X11 copy: selecting "App 内显示" showed the old
+  desktop-mode description ("install Termux:X11 first") because the description
+  switch fell into a legacy `else` branch. It now shows the in-app description
+  (also for a legacy stored mode value).
+- Removed the inert "启动后打开桌面" switch — every selectable mode opens the
+  desktop by itself.
+
 ## [0.1.9] - 2027-01-02
 
 ### Changed

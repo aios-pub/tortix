@@ -346,8 +346,6 @@ private fun SettingsCard(
     val context = LocalContext.current
     var keepAlive by remember { mutableStateOf(vm.settings.keepAlive) }
     var autostart by remember { mutableStateOf(vm.settings.autostart) }
-    var openDesktop by remember { mutableStateOf(vm.settings.openDesktopOnStart) }
-    val x11Installed = remember { vm.x11Installed }
 
     Card(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
         Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
@@ -377,15 +375,15 @@ private fun SettingsCard(
                     when (sessionMode) {
                         AppSettings.MODE_WEB -> R.string.session_mode_web_desc
                         AppSettings.MODE_NONE -> R.string.session_mode_none_desc
-                        else -> R.string.session_mode_desktop_desc
+                        // App 内显示 is the default; a legacy stored "desktop" value
+                        // (Termux:X11, removed) also falls here and reads the same text.
+                        else -> R.string.session_mode_app_desc
                     },
                 ),
                 style = MaterialTheme.typography.bodySmall,
             )
-            SwitchRow(stringResource(R.string.settings_open_desktop_on_start), openDesktop) { v ->
-                openDesktop = v
-                vm.settings.openDesktopOnStart = v
-            }
+            // "启动后打开桌面" is gone: the in-app viewer opens by itself and the
+            // browser modes open nothing at start.
             SwitchRow(stringResource(R.string.settings_autostart), stringResource(R.string.settings_autostart_desc), autostart) { v ->
                 autostart = v
                 vm.settings.autostart = v
