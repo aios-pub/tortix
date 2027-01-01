@@ -4,6 +4,20 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions are semver-ish (pre-1.0: breaking changes bump the minor version).
 
+## [0.1.12] - 2027-01-02
+
+### Added
+
+- The mobile web client gained a **landscape lock** (the ↻ button): fullscreen +
+  pinned landscape orientation, with the desktop reshaping itself accordingly.
+  Links opened by the app carry `orient=landscape`, which arms the lock on the
+  first tap of the page (browsers require a user gesture).
+
+### Fixed
+
+- In-app buttons no longer wrap long Chinese labels mid-word ("在浏览器中打 开"):
+  tighter, single-line action buttons across the main screen.
+
 ## [0.1.11] - 2027-01-02
 
 ### Improved

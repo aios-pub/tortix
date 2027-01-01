@@ -208,7 +208,7 @@ class TortixRuntime private constructor(private val app: Application) {
      * the userland, which shares Android's network namespace, so the address is the same
      * on the device and on a computer after `adb forward tcp:6080 tcp:6080`. The query
      * connects at once and lets the server reshape the desktop to the browser window. */
-    val webUrl: String get() = "http://127.0.0.1:$WEB_PORT/vnc.html?autoconnect=true&resize=remote"
+    val webUrl: String get() = "http://127.0.0.1:$WEB_PORT/vnc.html?autoconnect=true&resize=remote&orient=landscape"
 
     /** Name servers of the active network; Android keeps them out of /etc/resolv.conf. */
     private fun dnsServers(): List<String> = try {

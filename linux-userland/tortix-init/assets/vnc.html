@@ -14,6 +14,8 @@
        resize=remote|scale  remote: ask the server to reshape the desktop on
                             window/orientation changes (default); scale: keep the
                             server geometry and only scale to fit.
+       orient=landscape    after the first tap, switch to fullscreen and pin
+                            landscape orientation (the ↻ button toggles it later).
      The classic full noVNC UI remains available at /full/vnc.html. -->
 <html lang="en">
 <head>
@@ -44,6 +46,8 @@
   #btn-full { right: calc(10px + env(safe-area-inset-right)); }
   #btn-kbd { right: calc(60px + env(safe-area-inset-right)); }
   #btn-kbd.on { background: rgba(30,90,160,.85); }
+  #btn-land { right: calc(110px + env(safe-area-inset-right)); }
+  #btn-land.on { background: rgba(30,90,160,.85); }
   #status {
     position: fixed; z-index: 30; left: 50%; transform: translateX(-50%);
     top: calc(14px + env(safe-area-inset-top));
@@ -76,6 +80,7 @@
 <div id="center" hidden><span id="center-msg"></span><br><button id="center-btn"></button></div>
 <button class="fab" id="btn-full" title="Fullscreen">&#x26F6;</button>
 <button class="fab" id="btn-kbd" title="Keyboard">&#x2328;</button>
+<button class="fab" id="btn-land" title="Landscape">&#x21BB;</button>
 <input id="kbd-input" type="text" autocomplete="off" autocapitalize="off"
        autocorrect="off" spellcheck="false">
 <script src="core/rfb.js"></script>
@@ -392,6 +397,46 @@ document.getElementById("btn-full").addEventListener("click", () => {
     else document.documentElement.requestFullscreen();
   } catch (e) { /* unsupported */ }
 });
+
+// Landscape lock: fullscreen first (browsers only allow orientation.lock while
+// fullscreen), then pin the orientation. The desktop follows the new viewport
+// shape through the resize/remote-resize path above.
+const landBtn = document.getElementById("btn-land");
+function lockLandscape() {
+  const go = () => {
+    if (screen.orientation && screen.orientation.lock) {
+      screen.orientation.lock("landscape").then(() => landBtn.classList.add("on")).catch(() => {});
+    } else {
+      landBtn.classList.add("on"); // best effort: fullscreen alone still widens
+    }
+  };
+  if (document.fullscreenElement) go();
+  else document.documentElement.requestFullscreen().then(go).catch(() => {});
+}
+function unlockOrientation() {
+  try {
+    if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock();
+    if (document.fullscreenElement) document.exitFullscreen();
+  } catch (e) { /* unsupported */ }
+}
+landBtn.addEventListener("click", () => {
+  if (landBtn.classList.contains("on")) {
+    unlockOrientation();
+    landBtn.classList.remove("on");
+  } else {
+    lockLandscape();
+  }
+});
+// ?orient=landscape: browsers need a user gesture for fullscreen/orientation
+// changes, so arm the lock on the user's first tap instead of the load event.
+let autoOrientArmed = q.get("orient") === "landscape";
+function autoOrient() {
+  if (!autoOrientArmed) return;
+  autoOrientArmed = false;
+  lockLandscape();
+}
+document.addEventListener("touchstart", autoOrient, { capture: true, once: true, passive: true });
+document.addEventListener("mousedown", autoOrient, { capture: true, once: true, passive: true });
 
 function setStatus(text, hideAfterMs, err) {
   clearTimeout(statusTimer);

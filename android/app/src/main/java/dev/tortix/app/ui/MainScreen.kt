@@ -9,6 +9,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -45,6 +46,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -236,17 +238,15 @@ private fun StatusCard(
                 val busy = state is TortixRuntime.State.Starting || state is TortixRuntime.State.Stopping
                 if (state is TortixRuntime.State.Running) {
                     when (sessionMode) {
-                        AppSettings.MODE_WEB -> Button(onClick = onOpenWeb, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.action_open_web)) }
+                        AppSettings.MODE_WEB -> ActionButton(true, Modifier.weight(1f), onClick = onOpenWeb, label = stringResource(R.string.action_open_web))
                         // The viewer usually covers this card already; the button brings it
                         // back after the user backed out to reach the Web address below.
-                        AppSettings.MODE_APP -> Button(onClick = onShowDesktop, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.action_open_desktop)) }
-                        AppSettings.MODE_DESKTOP -> Button(onClick = onOpenDesktop, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.action_open_desktop)) }
+                        AppSettings.MODE_APP -> ActionButton(true, Modifier.weight(1f), onClick = onShowDesktop, label = stringResource(R.string.action_open_desktop))
+                        AppSettings.MODE_DESKTOP -> ActionButton(true, Modifier.weight(1f), onClick = onOpenDesktop, label = stringResource(R.string.action_open_desktop))
                     }
-                    OutlinedButton(onClick = onStop, enabled = !busy, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.action_stop)) }
+                    ActionButton(false, Modifier.weight(1f), enabled = !busy, onClick = onStop, label = stringResource(R.string.action_stop))
                 } else {
-                    Button(onClick = onStart, enabled = installed && !busy, modifier = Modifier.weight(1f)) {
-                        Text(stringResource(R.string.action_start))
-                    }
+                    ActionButton(true, Modifier.weight(1f), enabled = installed && !busy, onClick = onStart, label = stringResource(R.string.action_start))
                 }
             }
             if (state is TortixRuntime.State.Running && (sessionMode == AppSettings.MODE_WEB || sessionMode == AppSettings.MODE_APP)) {
@@ -262,12 +262,10 @@ private fun StatusCard(
                 }
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(webUrl, style = MaterialTheme.typography.bodyMedium, fontFamily = FontFamily.Monospace, modifier = Modifier.weight(1f))
-                    OutlinedButton(onClick = {
+                    ActionButton(false, enabled = !copied, onClick = {
                         clipboard.setText(AnnotatedString(webUrl))
                         copied = true
-                    }, enabled = !copied) {
-                        Text(stringResource(if (copied) R.string.copied_hint else R.string.action_copy_web))
-                    }
+                    }, label = stringResource(if (copied) R.string.copied_hint else R.string.action_copy_web))
                 }
                 Text(stringResource(R.string.web_url_hint), style = MaterialTheme.typography.bodySmall)
             }
@@ -415,6 +413,28 @@ private fun SwitchRow(title: String, checked: Boolean, onChanged: (Boolean) -> U
     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text(title, modifier = Modifier.weight(1f))
         Switch(checked = checked, onCheckedChange = onChanged)
+    }
+}
+
+/** Action button with a tight single-line label: long Chinese labels
+ *  ("在浏览器中打开") must not wrap mid-word in the two-button rows. */
+@Composable
+private fun ActionButton(
+    primary: Boolean,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    onClick: () -> Unit,
+    label: String,
+) {
+    val padding = PaddingValues(horizontal = 10.dp, vertical = 8.dp)
+    if (primary) {
+        Button(onClick = onClick, modifier = modifier, enabled = enabled, contentPadding = padding) {
+            Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+    } else {
+        OutlinedButton(onClick = onClick, modifier = modifier, enabled = enabled, contentPadding = padding) {
+            Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
     }
 }
 
