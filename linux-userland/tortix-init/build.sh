@@ -25,9 +25,8 @@ exec docker run --rm --platform linux/arm64 \
     # Pick a Debian mirror close by: deb.debian.org can be very slow from some places.
     # Over plain http because ca-certificates is installed by this very step.
     MIRROR="${MIRROR/https:/http:}"
-    sed -i -e "s|http://deb.debian.org/debian-security|$MIRROR-security|g" \
-           -e "s|http://deb.debian.org/debian|$MIRROR|g" \
-           -e "s|http://deb.debian.org|$MIRROR|g" /etc/apt/sources.list.d/debian.sources
+    sed -i -e "s|https\?://deb.debian.org/debian-security|$MIRROR-security|g" \
+           -e "s|https\?://deb.debian.org/debian|$MIRROR|g" /etc/apt/sources.list.d/debian.sources
     apt-get update -qq >/dev/null
     apt-get install -y -qq --no-install-recommends cargo rustc ca-certificates dpkg-dev >/dev/null 2>&1
     echo ">> building with $(rustc --version)"

@@ -29,8 +29,9 @@ if [[ -z "${NDK:-}" || ! -d "$NDK" ]]; then
 fi
 ANDROID_API="${ANDROID_API:-28}"
 # The NDK only ships an x86_64 toolchain for macOS; it runs under Rosetta 2 as well.
-# The NDK ships x86_64 host tools on every platform (macOS runs them via Rosetta).
-HOST_TAG="$(uname -s | tr '[:upper:]' '[:lower:]')-x86_64"
+# The NDK ships exactly one prebuilt host directory (darwin-x86_64 on macOS,
+# linux-x86_64 or linux-arm64 on Linux hosts) — use whichever exists.
+HOST_TAG="$(ls "$NDK/toolchains/llvm/prebuilt/" | head -1)"
 TC="$NDK/toolchains/llvm/prebuilt/$HOST_TAG/bin"
 CC="$TC/aarch64-linux-android${ANDROID_API}-clang"
 for tool in "$CC" "$TC/llvm-strip" "$TC/llvm-objcopy" "$TC/llvm-objdump" "$TC/llvm-readelf" "$TC/llvm-ar"; do
