@@ -429,6 +429,7 @@ private fun PhantomFixCard(vm: TortixViewModel) {
 }
 
 private val SESSION_MODE_LABELS = listOf(
+    AppSettings.MODE_APP to R.string.session_mode_app,
     AppSettings.MODE_DESKTOP to R.string.session_mode_desktop,
     AppSettings.MODE_WEB to R.string.session_mode_web,
     AppSettings.MODE_NONE to R.string.session_mode_none,

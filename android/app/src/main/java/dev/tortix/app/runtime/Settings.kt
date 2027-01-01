@@ -23,7 +23,8 @@ class Settings(context: Context) {
         get() = prefs.getString(KEY_IMAGE_URL, defaultImageUrl) ?: defaultImageUrl
         set(value) = prefs.edit().putString(KEY_IMAGE_URL, value).apply()
 
-    /** Where the desktop appears: [MODE_DESKTOP] (Termux:X11), [MODE_WEB] (browser), [MODE_NONE]. */
+    /** Where the desktop appears: [MODE_APP] (in-app viewer), [MODE_DESKTOP] (Termux:X11),
+ *  [MODE_WEB] (browser), [MODE_NONE]. */
     var sessionMode: String
         // Web desktop is the default: it needs no companion app, so a fresh install
 // works with only the APK + an image. Switch to MODE_DESKTOP once Termux:X11
@@ -41,8 +42,9 @@ get() = prefs.getString(KEY_SESSION_MODE, MODE_WEB) ?: MODE_WEB
         private const val KEY_SESSION_MODE = "session_mode"
 
         const val MODE_DESKTOP = "desktop"
+        const val MODE_APP = "app"
         const val MODE_WEB = "web"
         const val MODE_NONE = "none"
-        val MODES = listOf(MODE_DESKTOP, MODE_WEB, MODE_NONE)
+        val MODES = listOf(MODE_APP, MODE_DESKTOP, MODE_WEB, MODE_NONE)
     }
 }

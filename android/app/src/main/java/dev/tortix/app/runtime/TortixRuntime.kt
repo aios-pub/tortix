@@ -193,7 +193,9 @@ class TortixRuntime private constructor(private val app: Application) {
             hostname = ProotCommand.sanitizeHostname("${Build.MODEL}-${Build.USER.take(4)}"),
             dnsServers = if (dns.isEmpty()) RuntimeConfig().dnsServers else dns,
             // null leaves the choice to the image's tortix.conf, which says "desktop".
-            session = if (settings.sessionMode == Settings.MODE_DESKTOP) null else settings.sessionMode,
+            session = if (settings.sessionMode == Settings.MODE_DESKTOP) null
+            else if (settings.sessionMode == Settings.MODE_APP) Settings.MODE_WEB
+            else settings.sessionMode,
         )
     }
 
@@ -232,6 +234,23 @@ class TortixRuntime private constructor(private val app: Application) {
                 File(dirs.rootfs, "etc/timezone").writeText("$zone\n")
             } catch (e: Exception) {
                 Logger.w("cannot set time zone: $e")
+            }
+        }
+
+        // In-app viewer / web desktop: match the Xvnc geometry to this device's
+        // screen (landscape) so the desktop maps 1:1 onto the panel.
+        if (cfg.session == Settings.MODE_APP || cfg.session == Settings.MODE_WEB) {
+            val m = app.resources.displayMetrics
+            val w = maxOf(m.widthPixels, m.heightPixels)
+            val h = minOf(m.widthPixels, m.heightPixels)
+            val conf = File(dirs.rootfs, "etc/tortix/tortix.conf")
+            if (conf.isFile) {
+                val lines = conf.readText().split("\n").toMutableList()
+                val idx = lines.indexOfFirst { it.trimStart().startsWith("geometry =") }
+                if (idx >= 0) {
+                    lines[idx] = "geometry = \"${w}x${h}\""
+                    conf.writeText(lines.joinToString("\n"))
+                }
             }
         }
 

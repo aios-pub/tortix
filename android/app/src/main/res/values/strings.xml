@@ -30,12 +30,15 @@
 
     <string name="settings_title">设置</string>
     <string name="session_mode_title">显示方式</string>
+    <string name="session_mode_app">App 内显示</string>
     <string name="session_mode_desktop">本机桌面</string>
     <string name="session_mode_web">Web 桌面</string>
     <string name="session_mode_none">仅服务</string>
-    <string name="session_mode_desktop_desc">桌面显示在 Termux:X11 里，直接使用手机 / 平板的屏幕和触控。</string>
+    <string name="session_mode_desktop_desc">桌面显示在 Termux:X11 里，直接使用手机 / 平板的屏幕和触控（需先安装 Termux:X11）。</string>
     <string name="session_mode_web_desc">桌面运行在 Linux 内部的 Xvnc 中，通过 noVNC 在任意浏览器里打开（本机浏览器，或电脑经 adb forward / 端口转发访问）。</string>
     <string name="session_mode_none_desc">不启动桌面，只在后台运行 Linux 服务，用 tortixctl 管理。</string>
+    <string name="session_mode_app_desc">桌面直接显示在 App 内（内置 VNC 客户端连接 Xvnc），无需 Termux:X11，无需浏览器。
+    </string>
     <string name="settings_autostart">开机自动启动</string>
     <string name="settings_autostart_desc">设备开机后自动启动 Linux</string>
     <string name="settings_open_desktop_on_start">启动后打开桌面</string>
@@ -61,6 +64,11 @@ settings put global settings_enable_monitor_phantom_procs false</string>
     <string name="shizuku_grant_hint">请在 Shizuku 弹窗中允许 Tortix 访问，然后再次点击按钮</string>
     <string name="shizuku_running">正在通过 Shizuku 执行修复…</string>
     <string name="shizuku_done">修复完成：幻影进程限制已关闭</string>
+    <string name="vnc_connecting">正在连接桌面…</string>
+    <string name="vnc_disconnected">连接已断开，返回设置重新启动即可</string>
+    <string name="vnc_back">返回</string>
+    <string name="vnc_keyboard">键盘</string>
+    <string name="vnc_type_hint">输入发送到桌面</string>
     <string name="phantom_get_termux">下载 Termux（F-Droid）</string>
     <string name="phantom_hint">Android 12+：启动失败或进程被杀，通常是幻影进程限制——请先用 adb 执行项目 README 中的三条命令</string>
     <string name="settings_x11_missing">显示端 Termux:X11 未安装，桌面无法显示。它是 GPLv3 的独立应用，可从 GitHub 下载。</string>
