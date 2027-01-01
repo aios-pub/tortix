@@ -100,9 +100,16 @@ jobs:
           cp dist-release/tortix-init-deb/tortix-init_*.deb dist/deb/
           (cd dist && sha256sum tortix-*.apk tortix-*.tar.zst deb/*.deb > SHA256SUMS)
           ls -la dist dist/deb
+      - name: Prepare release notes from CHANGELOG
+        run: |
+          V="${GITHUB_REF_NAME#v}"
+          awk -v pat="## [$V]" 'index($0, pat){f=1} f && /^## / && !index($0, pat){exit} f{print}' CHANGELOG.md > release-notes.md
+          [ -s release-notes.md ] || { echo "Tortix ${GITHUB_REF_NAME} — see README.md for details." > release-notes.md; }
+          head -5 release-notes.md
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
+          body_path: release-notes.md
           files: |
             dist/tortix-*.apk
             dist/tortix-*.tar.zst
