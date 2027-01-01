@@ -22,14 +22,16 @@ ROOT="$(cd "$HERE/../.." && pwd)"
 INSTALL=0
 [[ "${1:-}" == "--install" ]] && INSTALL=1
 
-NDK="${NDK:-$(ls -d "$HOME"/Android/Sdk/ndk/* 2>/dev/null | sort -V | tail -1)}"
+NDK="${NDK:-$(ls -d "${ANDROID_HOME:-$HOME/Android/Sdk}"/ndk/* 2>/dev/null | sort -V | tail -1)}"
 if [[ -z "${NDK:-}" || ! -d "$NDK" ]]; then
   echo "error: Android NDK not found; set NDK=/path/to/ndk" >&2
   exit 1
 fi
 ANDROID_API="${ANDROID_API:-28}"
 # The NDK only ships an x86_64 toolchain for macOS; it runs under Rosetta 2 as well.
-TC="$NDK/toolchains/llvm/prebuilt/darwin-x86_64/bin"
+# The NDK ships x86_64 host tools on every platform (macOS runs them via Rosetta).
+HOST_TAG="$(uname -s | tr '[:upper:]' '[:lower:]')-x86_64"
+TC="$NDK/toolchains/llvm/prebuilt/$HOST_TAG/bin"
 CC="$TC/aarch64-linux-android${ANDROID_API}-clang"
 for tool in "$CC" "$TC/llvm-strip" "$TC/llvm-objcopy" "$TC/llvm-objdump" "$TC/llvm-readelf" "$TC/llvm-ar"; do
   [[ -x "$tool" ]] || { echo "error: missing tool $tool" >&2; exit 1; }

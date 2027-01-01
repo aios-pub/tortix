@@ -86,8 +86,10 @@ fi
 # update` keeps using the mirror on the device. Only in the dev variant.
 if [[ "$VARIANT" == dev ]]; then
   echo ">> [inside] rust via rsproxy.cn"
-  export RUSTUP_DIST_SERVER="https://rsproxy.cn"
-  export RUSTUP_UPDATE_ROOT="https://rsproxy.cn/rustup"
+  RUSTUP_MIRROR="${RUSTUP_MIRROR:-https://rsproxy.cn}"
+  export RUSTUP_MIRROR
+  export RUSTUP_DIST_SERVER="$RUSTUP_MIRROR"
+  export RUSTUP_UPDATE_ROOT="$RUSTUP_MIRROR/rustup"
   export RUSTUP_HOME=/usr/local/rustup CARGO_HOME=/usr/local/cargo
   # All build artifacts land here, whatever directory the project lives in: phone
   # projects are often on /sdcard (FUSE, slow), this stays on the fast data
@@ -97,7 +99,7 @@ if [[ "$VARIANT" == dev ]]; then
   # rustup-init refuses to run when $HOME differs from the passwd home of the uid
   # (it thinks it is being run through sudo); passwd already points at /home/tortix.
   export HOME=/home/tortix
-  curl --proto '=https' --tlsv1.2 -sSf https://rsproxy.cn/rustup-init.sh \
+  curl --proto '=https' --tlsv1.2 -sSf "$RUSTUP_MIRROR/rustup-init.sh" \
     | sh -s -- -y --default-toolchain stable --profile minimal --no-modify-path >/tmp/rustup.log
   tail -2 /tmp/rustup.log
   install -d /usr/local/bin
@@ -121,14 +123,15 @@ index = "sparse+https://rsproxy.cn/index/"
 [net]
 git-fetch-with-cli = true
 EOF
-  cat > /etc/profile.d/00-rust.sh <<'EOF'
-# Rust toolchain (system-wide rustup install) through the rsproxy.cn mirror.
+  cat > /etc/profile.d/00-rust.sh <<EOF
+# Rust toolchain (system-wide rustup install) through the rustup mirror chosen
+# at image build time (default: rsproxy.cn).
 export RUSTUP_HOME=/usr/local/rustup
 export CARGO_HOME=/usr/local/cargo
 # Build artifacts of every project collect here (see rootfs/internal/inside.sh).
 export CARGO_TARGET_DIR=/usr/local/cargo/target
-export RUSTUP_DIST_SERVER="https://rsproxy.cn"
-export RUSTUP_UPDATE_ROOT="https://rsproxy.cn/rustup"
+export RUSTUP_DIST_SERVER="$RUSTUP_MIRROR"
+export RUSTUP_UPDATE_ROOT="$RUSTUP_MIRROR/rustup"
 EOF
   chmod 644 /etc/profile.d/00-rust.sh
   # Non-login sessions (ssh remote commands, VS Code Remote) skip profile.d but do
@@ -146,8 +149,8 @@ EOF
 RUSTUP_HOME = "/usr/local/rustup"
 CARGO_HOME = "/usr/local/cargo"
 CARGO_TARGET_DIR = "/usr/local/cargo/target"
-RUSTUP_DIST_SERVER = "https://rsproxy.cn"
-RUSTUP_UPDATE_ROOT = "https://rsproxy.cn/rustup"
+RUSTUP_DIST_SERVER = "$RUSTUP_MIRROR"
+RUSTUP_UPDATE_ROOT = "$RUSTUP_MIRROR/rustup"
 EOF
   echo "   $(rustc --version) / $(cargo --version)"
   # Prove both mirrors work from the build host: std-only build (offline) and a

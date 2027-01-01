@@ -1,0 +1,109 @@
+name: release
+
+# Builds every release artifact on native arm64 runners and publishes a GitHub
+# Release. Triggered by pushing a `v*` tag (e.g. `v0.1.0`) or manually from the
+# Actions tab (workflow_dispatch builds from the selected ref; the release job
+# only runs for tags).
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deb:
+    name: tortix-init deb (arm64)
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build deb in an arm64 Debian 13 container
+        run: |
+          case "$GITHUB_REF_NAME" in v*) V="${GITHUB_REF_NAME#v}";; *) V="0.1.0";; esac
+          VERSION="$V" make init
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tortix-init-deb
+          path: dist/deb/*.deb
+          if-no-files-found: error
+
+  apk:
+    name: host APK (arm64)
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: android-actions/setup-android@v3
+      - name: Install NDK
+        run: sdkmanager --install "ndk;27.2.12479018" >/dev/null
+      - name: Build proot into jniLibs
+        run: make proot
+      - name: Build APK + JVM unit tests
+        working-directory: android
+        run: ./gradlew assembleDebug testDebugUnitTest --console=plain
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+
+  images:
+    name: rootfs image (${{ matrix.tier }})
+    runs-on: ubuntu-24.04-arm
+    needs: deb
+    strategy:
+      fail-fast: false
+      matrix:
+        tier: [base, desktop, dev]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: tortix-init-deb
+          path: dist/deb
+      - name: Build ${{ matrix.tier }} image in an arm64 container
+        run: |
+          case "$GITHUB_REF_NAME" in v*) V="${GITHUB_REF_NAME#v}";; *) V="0.1.0";; esac
+          VERSION="$V" make rootfs VARIANT=${{ matrix.tier }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: image-${{ matrix.tier }}
+          path: dist/tortix-debian13-${{ matrix.tier }}-arm64-*.tar.zst
+          if-no-files-found: error
+
+  release:
+    name: publish release
+    runs-on: ubuntu-24.04-arm
+    needs: [deb, apk, images]
+    if: startsWith(github.ref, 'refs/tags/v')
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist-release
+      - name: Assemble dist layout
+        run: |
+          case "$GITHUB_REF_NAME" in v*) V="${GITHUB_REF_NAME#v}";; *) V="0.1.0";; esac
+          mkdir -p dist/deb
+          cp dist-release/apk/app-debug.apk "dist/tortix-${V}.apk"
+          cp dist-release/image-*/tortix-debian13-*.tar.zst dist/
+          cp dist-release/tortix-init-deb/tortix-init_*.deb dist/deb/
+          (cd dist && sha256sum tortix-*.apk tortix-*.tar.zst deb/*.deb > SHA256SUMS)
+          ls -la dist dist/deb
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/tortix-*.apk
+            dist/tortix-*.tar.zst
+            dist/deb/*.deb
+            dist/SHA256SUMS
+          generate_release_notes: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
