@@ -1,7 +1,11 @@
 package dev.tortix.app
 
 import android.app.Application
+import android.content.Intent
 import android.os.Bundle
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -21,17 +25,33 @@ open class MainActivity : ComponentActivity() {
     /** The home-screen entry starts Linux and shows the desktop right away. */
     protected open val autoStart: Boolean = false
 
+    /** Image path pending import; set from either onCreate or onNewIntent. */
+    private val importRequest = mutableStateOf<String?>(null)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        intent?.getStringExtra(EXTRA_SESSION)?.let { mode ->
-            if (mode in Settings.MODES) TortixRuntime.get(applicationContext as Application).settings.sessionMode = mode
-        }
+        handleIntent(intent)
         enableEdgeToEdge()
         setContent {
             TortixTheme {
-                MainScreen(autoStart = autoStart, importPath = intent?.getStringExtra(EXTRA_IMAGE_PATH))
+                val pending by importRequest
+                MainScreen(autoStart = autoStart, importPath = pending)
             }
         }
+    }
+
+    // Also handle relaunch intents while the activity is already on top:
+    // `am start` on a running activity delivers extras here, not to onCreate.
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        handleIntent(intent)
+    }
+
+    private fun handleIntent(intent: Intent?) {
+        intent?.getStringExtra(EXTRA_SESSION)?.let { mode ->
+            if (mode in Settings.MODES) TortixRuntime.get(applicationContext as Application).settings.sessionMode = mode
+        }
+        intent?.getStringExtra(EXTRA_IMAGE_PATH)?.let { importRequest.value = it }
     }
 
     companion object {

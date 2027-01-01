@@ -4,6 +4,30 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions are semver-ish (pre-1.0: breaking changes bump the minor version).
 
+## [0.1.2] - 2027-01-01
+
+### Added
+
+- In-app guide + copyable commands for fixing the Android 12+ phantom-process
+  limit **without a computer** (on-phone wireless debugging via Termux).
+
+## [0.1.1] - 2027-01-01
+
+### Changed
+
+- **Web desktop is now the default display mode** — a fresh install works out of
+  the box with only the APK + an image; no companion app needed. Switch to the
+  on-device desktop in Settings once Termux:X11 is installed.
+- Startup no longer fails when the on-device desktop is selected but Termux:X11
+  is missing: it falls back to the web desktop automatically for that start.
+
+### Added
+
+- One-tap Termux:X11 installer inside the app (fetches the arm64 nightly APK
+  from upstream and hands it to the system installer).
+- Startup failures now auto-expand the log card, and on Android 12+ the
+  phantom-process hint is shown inline.
+
 ## [0.1.0] - 2026-12-31
 
 First public build. Everything below is included in this release.

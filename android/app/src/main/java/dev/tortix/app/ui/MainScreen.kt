@@ -3,6 +3,7 @@ package dev.tortix.app.ui
 import android.Manifest
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -43,6 +44,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
@@ -107,6 +109,9 @@ fun MainScreen(vm: TortixViewModel = viewModel(), autoStart: Boolean = false, im
         } else {
             view.keepScreenOn = false
         }
+        // Startup failure: auto-expand the log card so the cause is visible
+        // instead of a silent failure.
+        if (state is TortixRuntime.State.Failed) showLogs = true
     }
     LaunchedEffect(installState) {
         if (installState is InstallState.Done) vm.start()
@@ -213,6 +218,13 @@ private fun StatusCard(
                         )
                     }
                 }
+            }
+            if (state is TortixRuntime.State.Failed && Build.VERSION.SDK_INT >= 31) {
+                Text(
+                    stringResource(R.string.phantom_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error,
+                )
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 val busy = state is TortixRuntime.State.Starting || state is TortixRuntime.State.Stopping
@@ -359,8 +371,16 @@ private fun SettingsCard(
             if (!x11Installed && sessionMode == AppSettings.MODE_DESKTOP) {
                 Spacer(Modifier.height(8.dp))
                 Text(stringResource(R.string.settings_x11_missing), style = MaterialTheme.typography.bodySmall)
+                val companionBusy by vm.companionBusy.collectAsStateWithLifecycle()
+                val companionStatus by vm.companionStatus.collectAsStateWithLifecycle()
+                Button(
+                    onClick = vm::installTermuxX11,
+                    enabled = !companionBusy,
+                    modifier = Modifier.padding(top = 4.dp),
+                ) { Text(stringResource(R.string.settings_install_x11)) }
+                companionStatus?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
                 TextButton(onClick = { openUrl(context, XServerLauncher.DOWNLOAD_URL) }) {
-                    Text(stringResource(R.string.settings_install_x11))
+                    Text(stringResource(R.string.settings_x11_open_releases))
                 }
             }
             if (!storageGranted) {
@@ -369,6 +389,30 @@ private fun SettingsCard(
             TextButton(onClick = {
                 runCatching { context.startActivity(Intent(Settings.ACTION_HOME_SETTINGS)) }
             }) { Text(stringResource(R.string.settings_set_as_home)) }
+        }
+    }
+    if (Build.VERSION.SDK_INT >= 31) {
+        PhantomFixCard()
+    }
+}
+
+@Composable
+private fun PhantomFixCard() {
+    val context = LocalContext.current
+    val clipboard = androidx.compose.ui.platform.LocalClipboardManager.current
+    Card(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(stringResource(R.string.phantom_card_title), style = MaterialTheme.typography.titleSmall)
+            Text(stringResource(R.string.phantom_card_desc), style = MaterialTheme.typography.bodySmall)
+            val cmds = stringResource(R.string.phantom_commands)
+            Button(onClick = { clipboard.setText(AnnotatedString(cmds)) }) {
+                Text(stringResource(R.string.phantom_copy))
+            }
+            Text(cmds, style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace)
+            Text(stringResource(R.string.phantom_no_pc), style = MaterialTheme.typography.bodySmall)
+            TextButton(onClick = { openUrl(context, "https://f-droid.org/packages/com.termux/") }) {
+                Text(stringResource(R.string.phantom_get_termux))
+            }
         }
     }
 }

@@ -124,10 +124,17 @@ class TortixRuntime private constructor(private val app: Application) {
             dirs.ensure()
             // A userland left behind by a killed app process would clash with the new one.
             UserlandProcesses.leftovers().killAll()
-            val cfg = config()
+            var cfg = config()
             prepareFiles(cfg)
-            val web = cfg.session == Settings.MODE_WEB
+            var web = cfg.session == Settings.MODE_WEB
             val headless = cfg.session == "none" || cfg.session == "shell"
+            if (!headless && !web && !xServer.isInstalled()) {
+                // On-device desktop needs the Termux:X11 companion; without it the
+                // web desktop is the zero-dependency fallback instead of a failure.
+                log("Termux:X11 is not installed - falling back to the web desktop for this start")
+                cfg = cfg.copy(session = Settings.MODE_WEB)
+                web = true
+            }
             if (!headless && !web) {
                 if (!xServer.isInstalled()) {
                     throw IllegalStateException("Termux:X11 is not installed")

@@ -12,13 +12,15 @@ import dev.tortix.app.install.InstallCancelled
 import dev.tortix.app.install.RootfsInstaller
 import dev.tortix.app.runtime.TortixRuntime
 import dev.tortix.app.service.TortixService
+import dev.tortix.app.R
 import dev.tortix.app.util.Logger
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.isActive
@@ -60,6 +62,53 @@ class TortixViewModel(app: Application) : AndroidViewModel(app) {
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), "")
 
     val x11Installed: Boolean get() = runtime.xServer.isInstalled()
+
+    /** One-tap Termux:X11 installer: fetches the arm64 nightly APK from the
+     * upstream GitHub release and hands it to the system package installer. */
+    private val NIGHTLY_API =
+        "https://api.github.com/repos/termux/termux-x11/releases/tags/nightly"
+
+    private val _companionBusy = MutableStateFlow(false)
+    val companionBusy: StateFlow<Boolean> = _companionBusy.asStateFlow()
+    private val _companionStatus = MutableStateFlow<String?>(null)
+    val companionStatus: StateFlow<String?> = _companionStatus.asStateFlow()
+
+    fun installTermuxX11() {
+        if (_companionBusy.value) return
+        _companionBusy.value = true
+        _companionStatus.value = getApplication<Application>().getString(R.string.x11_fetching)
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                val ctx = getApplication<Application>()
+                val dir = File(ctx.getExternalFilesDir("companion") ?: ctx.filesDir, "companion").apply { mkdirs() }
+                val dest = File(dir, "termux-x11-arm64.apk")
+                val json = ImageDownloader.fetchText(NIGHTLY_API)
+                    ?: throw IllegalStateException("cannot list Termux:X11 nightly assets")
+                // Nightly assets are per-ABI APKs; prefer a signed installable arm64 one.
+                val candidates = Regex("\"browser_download_url\":\\s*\"([^\"]*arm64-v8a[^\"]*\\.apk)\"")
+                    .findAll(json).map { it.groupValues[1] }.toList()
+                val url = candidates.firstOrNull { !it.contains("unsigned") }
+                    ?: candidates.firstOrNull()
+                    ?: throw IllegalStateException("no arm64-v8a APK asset in the nightly release")
+                ImageDownloader.download(url, dest, isCancelled = { false },
+                    onProgress = { p ->
+                        val pct = if (p.indeterminate) "" else " ${p.downloaded * 100 / maxOf(1L, p.total)}%"
+                        _companionStatus.value = ctx.getString(R.string.x11_downloading) + pct
+                    })
+                val uri = androidx.core.content.FileProvider.getUriForFile(
+                    ctx, ctx.packageName + ".files", dest)
+                val intent = Intent(Intent.ACTION_VIEW)
+                    .setDataAndType(uri, "application/vnd.android.package-archive")
+                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+                ctx.startActivity(intent)
+                _companionStatus.value = null
+            } catch (e: Exception) {
+                _companionStatus.value = e.message ?: e.toString()
+            } finally {
+                _companionBusy.value = false
+            }
+        }
+    }
     val sessionMode: String get() = runtime.sessionMode
     val webUrl: String get() = runtime.webUrl
 

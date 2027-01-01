@@ -25,7 +25,10 @@ class Settings(context: Context) {
 
     /** Where the desktop appears: [MODE_DESKTOP] (Termux:X11), [MODE_WEB] (browser), [MODE_NONE]. */
     var sessionMode: String
-        get() = prefs.getString(KEY_SESSION_MODE, MODE_DESKTOP) ?: MODE_DESKTOP
+        // Web desktop is the default: it needs no companion app, so a fresh install
+// works with only the APK + an image. Switch to MODE_DESKTOP once Termux:X11
+// is installed.
+get() = prefs.getString(KEY_SESSION_MODE, MODE_WEB) ?: MODE_WEB
         set(value) = prefs.edit().putString(KEY_SESSION_MODE, value).apply()
 
     private val defaultImageUrl: String get() = dev.tortix.app.BuildConfig.DEFAULT_IMAGE_URL
