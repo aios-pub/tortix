@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Tortix</string>
+
+    <string name="state_not_installed">未安装 Linux 系统</string>
+    <string name="state_installing">正在安装…</string>
+    <string name="state_starting">正在启动…</string>
+    <string name="state_running">运行中</string>
+    <string name="state_stopping">正在停止…</string>
+    <string name="state_stopped">已停止</string>
+    <string name="state_failed">出错：%1$s</string>
+
+    <string name="action_start">启动</string>
+    <string name="action_stop">停止</string>
+    <string name="action_open_desktop">打开桌面</string>
+    <string name="action_open_web">在浏览器中打开</string>
+    <string name="web_url_hint">设备上的浏览器可直接打开上面的地址；电脑上先执行 adb forward tcp:6080 tcp:6080，再访问同一地址。</string>
+    <string name="action_install_image">安装系统镜像</string>
+    <string name="action_pick_image">选择镜像文件（.tar.zst）</string>
+    <string name="action_download_image">下载镜像</string>
+    <string name="action_cancel">取消</string>
+    <string name="action_retry">重试</string>
+
+    <string name="image_url_hint">镜像下载地址</string>
+    <string name="install_progress_extracting">正在解压 %1$d%%</string>
+    <string name="install_progress_finalizing">正在收尾…</string>
+    <string name="install_failed">安装失败：%1$s</string>
+    <string name="install_needs_stop">安装或更新镜像前请先停止 Linux</string>
+    <string name="installed_version">已安装版本：%1$s（%2$s）</string>
+
+    <string name="settings_title">设置</string>
+    <string name="session_mode_title">显示方式</string>
+    <string name="session_mode_desktop">本机桌面</string>
+    <string name="session_mode_web">Web 桌面</string>
+    <string name="session_mode_none">仅服务</string>
+    <string name="session_mode_desktop_desc">桌面显示在 Termux:X11 里，直接使用手机 / 平板的屏幕和触控。</string>
+    <string name="session_mode_web_desc">桌面运行在 Linux 内部的 Xvnc 中，通过 noVNC 在任意浏览器里打开（本机浏览器，或电脑经 adb forward / 端口转发访问）。</string>
+    <string name="session_mode_none_desc">不启动桌面，只在后台运行 Linux 服务，用 tortixctl 管理。</string>
+    <string name="settings_autostart">开机自动启动</string>
+    <string name="settings_autostart_desc">设备开机后自动启动 Linux</string>
+    <string name="settings_open_desktop_on_start">启动后打开桌面</string>
+    <string name="settings_keep_alive">后台保持运行</string>
+    <string name="settings_keep_alive_desc">息屏后继续运行（更耗电）</string>
+    <string name="settings_set_as_home">设为默认桌面</string>
+    <string name="settings_set_as_home_desc">开机直接进入 Linux，不显示 Android 桌面</string>
+    <string name="settings_install_x11">安装 Termux:X11</string>
+    <string name="settings_x11_missing">显示端 Termux:X11 未安装，桌面无法显示。它是 GPLv3 的独立应用，可从 GitHub 下载。</string>
+    <string name="settings_storage_permission">授予存储权限</string>
+    <string name="settings_storage_permission_desc">用于在 Linux 中访问 /sdcard 和 U 盘</string>
+    <string name="settings_open_system_home">打开系统桌面设置</string>
+
+    <string name="logs_title">日志</string>
+    <string name="logs_empty">暂无日志</string>
+    <string name="about_text">tortix %1$s · 在 Android 上运行的 Debian 13 GNU/Linux</string>
+
+    <string name="notification_channel">tortix 运行状态</string>
+    <string name="notification_title">tortix 正在运行</string>
+    <string name="notification_text">点按打开控制面板</string>
+    <string name="notification_stop">停止</string>
+</resources>

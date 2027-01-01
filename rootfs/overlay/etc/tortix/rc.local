@@ -1,0 +1,7 @@
+#!/bin/sh
+# Commands in this file run once through /bin/sh after the services are up.
+# Anything started here has the desktop session's environment (DISPLAY, PULSE_SERVER,
+# input method variables, ...). Example:
+#
+#   cd /home/tortix/myapp && nohup python3 run.py >/dev/null 2>&1 &
+exit 0

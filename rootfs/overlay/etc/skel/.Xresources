@@ -1,0 +1,8 @@
+! Font scaling for X and GTK/Qt applications. tortix rewrites Xft.dpi on first boot
+! from the Android device's density (96 * density), so UI elements keep the physical
+! size they have on Android. 192 suits a ~320 dpi tablet.
+Xft.dpi: 192
+Xft.antialias: true
+Xft.hinting: true
+Xft.hintstyle: hintslight
+Xft.rgba: rgb

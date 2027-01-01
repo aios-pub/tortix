@@ -1,0 +1,11 @@
+# OpenSSH server, on at boot in images that ship openssh-server (dev). In other
+# variants this file exists but the binary does not, so the guard exits 0.
+# Port 2222, not 22: the app's real uid has no CAP_NET_BIND_SERVICE, so the kernel
+# refuses privileged ports (proot cannot fake that).
+# Under proot the whole userland runs as one user, so logging in means logging in
+# as "root" with the password you set with `passwd`, or with your public key in
+# ~/.ssh/authorized_keys. USB: adb forward tcp:2222 tcp:2222; LAN: ssh -p 2222 root@<device-ip>.
+name = "sshd"
+shell = "[ -x /usr/sbin/sshd ] || exit 0; install -d -m 755 /run/sshd; exec /usr/sbin/sshd -D -e -p 2222"
+enabled = true
+restart = "on-failure"

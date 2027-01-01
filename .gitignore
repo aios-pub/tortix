@@ -1,0 +1,27 @@
+# Build outputs
+/dist/
+/build/
+**/build/
+**/target/
+**/.gradle/
+*.apk.idsig
+
+# Local toolchains and downloaded sources
+/.tooling/
+/.downloads/
+/runtime/proot/.src/
+/runtime/proot/.cargo-reg/
+/runtime/proot/.build/
+/runtime/proot/out/
+/android/app/src/main/jniLibs/
+/android/app/src/main/assets/*.tar.zst
+/android/local.properties
+/android/.kotlin/
+
+# OS / IDE
+.DS_Store
+.idea/
+*.iml
+
+# Local reconstruction workspace
+.tmp-work/

@@ -1,0 +1,18 @@
+[package]
+name = "tortix-init"
+version = "0.1.0"
+edition = "2021"
+description = "Userland init and service manager for tortix (Android + Linux fusion)"
+license = "Apache-2.0"
+
+[dependencies]
+libc = "0.2"
+serde = { version = "1", features = ["derive"] }
+toml = "0.8"
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"

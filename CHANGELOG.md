@@ -1,0 +1,62 @@
+# Changelog
+
+All notable changes to this project are documented here.
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
+versions are semver-ish (pre-1.0: breaking changes bump the minor version).
+
+## [0.1.0] - 2026-12-31
+
+First public build. Everything below is included in this release.
+
+### Added
+
+- **Runtime**: proot (Termux fork) built for Android arm64 with the NDK,
+  statically linked against a minimal talloc shim; shipped as `libproot.so`
+  inside the APK (`runtime/proot/`).
+- **Userland init**: tortix-init (Rust) — TOML service definitions
+  (`/etc/tortix/services.d/*.toml`), backoff restarts, Unix-socket control
+  protocol with the `tortixctl` client, `PR_SET_PDEATHSIG` so no orphans are
+  left behind, autostart scripts (`rc.local` equivalents)
+  (`linux-userland/tortix-init/`).
+- **Session modes** selectable from the host app and passed via
+  `TORTIX_SESSION`:
+  - `desktop` — Xfce on the Android-side X server (Termux:X11);
+  - `web` — Xfce on an in-image Xvnc (`:1`) served to browsers through
+    websockify/noVNC on `127.0.0.1:6080`; LAN exposure optional via
+    `tigervncpasswd` + `[web] listen = "0.0.0.0"`;
+  - `shell` / `none` — services only.
+- **Rootfs pipeline**: reproducible Debian 13 arm64 images via mmdebstrap in a
+  native-arm64 container; three variants (base / desktop / dev); chroot
+  customization (locales, tz, first-boot files, Chromium defaults, rustup via
+  rsproxy.cn, `CARGO_TARGET_DIR` unification) (`rootfs/`).
+- **Host app** (Kotlin + Compose): image download / import (tar.zst, SHA-256
+  verified, hard-link-safe extractor), foreground service with graceful
+  shutdown and orphan cleanup, three display modes, Web-desktop URL entry,
+  `am start --es image_path/--es session` scripting
+  (`android/app/src/main/...`).
+- **Tooling**: `scripts/smoke.sh` (container smoke test: headless boot, web
+  desktop end-to-end, Rust checks), `scripts/emulator.sh` (one-command
+  emulator run), Makefile entry points.
+- **CI**: basic GitHub Actions pipeline (Rust unit tests + Android unit tests).
+
+### Changed
+
+- Renamed the project from its internal codename `alinux` to **tortix** ("a tortoise carrying
+  its own home — Linux living inside Android, no root"). Everything follows the new name:
+  binaries `tortix-init` / `tortixctl`, config `/etc/tortix/tortix.conf`, service dir
+  `/etc/tortix/services.d/`, env `TORTIX_SESSION` / `TORTIX_CONF` / `TORTIX_RUN_DIR` /
+  `TORTIX_LOG`, release file `/etc/tortix-release`, image names `tortix-debian13-*.tar.zst`, and the Android
+  application id `dev.tortix.app`.
+
+### Fixed (found during on-emulator bring-up, Android 14, SELinux enforcing)
+
+- Android 11+ denies hard links to untrusted apps: installer copies instead of
+  linking.
+- Termux proot expects `-v <integer>`, not repeated `-v`.
+- `dbus-launch` kills the session bus when the X server is not yet answering:
+  sessions now wait for a real X handshake (`xdpyinfo`) before starting.
+- Host-app control socket never connected (abstract namespace default +
+  `setSoTimeout` before `connect`); now `Namespace.FILESYSTEM` and correct
+  ordering.
+- Orphaned userland processes after a killed app: per-process-tree cleanup on
+  start/stop plus `PR_SET_PDEATHSIG` inside the userland.

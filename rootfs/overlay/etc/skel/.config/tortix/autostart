@@ -1,0 +1,3 @@
+#!/bin/sh
+# Your personal autostart script: runs once through /bin/sh after the services are up.
+exit 0

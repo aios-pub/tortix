@@ -1,0 +1,31 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  rust-tests:
+    # tortix-init unit tests are host-portable (POSIX); arm64 not required.
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo test --manifest-path linux-userland/tortix-init/Cargo.toml
+
+  android-tests:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: android-actions/setup-android@v3
+      # proot binaries are built by `make proot` on a real device build; the unit
+      # tests only exercise the Kotlin build logic and run without them.
+      - name: Build and run JVM unit tests
+        working-directory: android
+        run: |
+          ./gradlew assembleDebug testDebugUnitTest --console=plain

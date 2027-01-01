@@ -1,0 +1,101 @@
+.TH TORTIX-INIT 1 "2026" "tortix" "tortix Userland"
+.SH NAME
+tortix-init \- init and service manager of the tortix Linux userland
+.SH SYNOPSIS
+.B tortix-init
+.br
+.B tortix-init
+.I check
+.br
+.B tortix-init
+.I ctl
+.I command
+.br
+.B tortixctl
+.I command
+.SH DESCRIPTION
+Android's kernel has Android's own PID 1, so there is no systemd inside the Linux
+userland. \fBtortix-init\fP is started by proot as the first process instead: it
+creates the runtime directories, runs the first-boot setup, starts the services
+described in the service directories, launches the session (desktop or shell),
+supervises everything until the session ends or a stop is requested, and then
+terminates all processes it started.
+.PP
+tortix-init and every service it starts ask the kernel for SIGTERM when their
+parent dies (PR_SET_PDEATHSIG): if proot or tortix-init is killed outright, the
+rest of the userland shuts down instead of surviving as orphans.
+.PP
+The same binary is the control client: invoke it as \fBtortixctl\fP (a symlink) or
+with the \fBctl\fP subcommand to talk to a running instance over
+\fI<run_dir>/init.sock\fP.
+.SH CONFIGURATION
+.TP
+.I /etc/tortix/tortix.conf
+Global TOML configuration with four tables: \fB[session]\fP (\fBkind\fP =
+\fBdesktop\fP | \fBweb\fP | \fBshell\fP | \fBnone\fP, \fBcommand\fP, \fBshell\fP),
+\fB[web]\fP (see below), \fB[paths]\fP (\fBservices\fP, \fBlog_dir\fP,
+\fBrun_dir\fP, \fBhome\fP, \fBautostart\fP) and \fB[env]\fP (extra environment
+variables, key = value).
+.IP
+Before the session command runs, tortix-init waits (up to 30 seconds) until the X
+display accepts connections, verified with \fBxdpyinfo\fP: \fBdbus-launch\fP ties
+the lifetime of the session bus to its own X connection and kills the bus when
+that connection fails, which would leave the desktop without D-Bus. The
+environment of every process carries \fBDBUS_DEBUG_OUTPUT=1\fP so that such
+messages end up in \fI<log_dir>/session.log\fP instead of /dev/null.
+.IP
+With \fBkind = "web"\fP the desktop runs on an Xvnc server inside the userland
+and is reachable from a browser: tortix-init starts the two built-in services
+\fBxvnc\fP and \fBwebvnc\fP (websockify serving noVNC and bridging it to the VNC
+port), then runs the session command on that display.
+The \fB[web]\fP table configures it: \fBdisplay\fP (default \fB":1"\fP, VNC port
+5900 + display number), \fBlisten\fP (default \fB127.0.0.1\fP; \fB0.0.0.0\fP
+exposes the desktop on every network interface), \fBport\fP (default 6080),
+\fBgeometry\fP (default \fB1280x800\fP) and \fBpassword_file\fP (default
+\fI/etc/tortix/vnc.pass\fP, created with \fBtigervncpasswd\fP; VNC authentication is
+enabled only when the file exists). The page is
+\fIhttp://<listen>:<port>/vnc.html\fP. A service named \fBxvnc\fP or
+\fBwebvnc\fP in \fIservices.d\fP replaces the built-in one.
+.TP
+.I /etc/tortix/services.d/*.toml
+One service per file: \fBname\fP, either \fBcommand\fP (argv) or \fBshell\fP
+(run through /bin/sh \-c), \fBenabled\fP (default true), \fBrestart\fP =
+\fBalways\fP | \fBon\-failure\fP (default) | \fBnever\fP, and \fBafter\fP (list of
+service names). Output goes to \fI<log_dir>/<name>.log\fP.
+.TP
+.I /etc/tortix/rc.local, ~/.config/tortix/autostart
+Scripts run once through /bin/sh after the services are up.
+.SH CONTROL COMMANDS
+.TP
+.B ping
+Answers \fBpong\fP.
+.TP
+.B status
+Session state and one line per service: name, state, pid, last exit code, restarts.
+.TP
+.B list
+Names of all known services.
+.TP
+.BI start " | " stop " | " restart " " service
+Change the state of one service.
+.TP
+.B shutdown
+Stop the session and every service, then exit.
+.SH ENVIRONMENT
+.TP
+.B TORTIX_CONF
+Alternative path of the main configuration file.
+.TP
+.B TORTIX_SESSION
+Session kind (\fBdesktop\fP, \fBweb\fP, \fBshell\fP, \fBnone\fP). Set by the
+Android host, which knows which displays exist on the device; it overrides
+\fB[session] kind\fP of the configuration file.
+.TP
+.B TORTIX_RUN_DIR
+Directory holding the control socket for \fBctl\fP (default \fI/run/tortix\fP).
+.TP
+.B TORTIX_LOG
+Log level: \fBerror\fP, \fBwarn\fP, \fBinfo\fP (default) or \fBdebug\fP.
+.SH EXIT STATUS
+\fBtortixctl\fP returns 0 on success, 1 when the manager reports an error, 2 on an
+I/O failure and 3 when tortix is not running.

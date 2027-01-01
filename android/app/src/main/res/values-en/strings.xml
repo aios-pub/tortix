@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Tortix</string>
+
+    <string name="state_not_installed">Linux system not installed</string>
+    <string name="state_installing">Installing…</string>
+    <string name="state_starting">Starting…</string>
+    <string name="state_running">Running</string>
+    <string name="state_stopping">Stopping…</string>
+    <string name="state_stopped">Stopped</string>
+    <string name="state_failed">Error: %1$s</string>
+
+    <string name="action_start">Start</string>
+    <string name="action_stop">Stop</string>
+    <string name="action_open_desktop">Open desktop</string>
+    <string name="action_open_web">Open in browser</string>
+    <string name="web_url_hint">Open the address above in a browser on this device, or run adb forward tcp:6080 tcp:6080 on a computer and open the same address there.</string>
+    <string name="action_install_image">Install system image</string>
+    <string name="action_pick_image">Choose image file (.tar.zst)</string>
+    <string name="action_download_image">Download image</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_retry">Retry</string>
+
+    <string name="image_url_hint">Image download URL</string>
+    <string name="install_progress_extracting">Extracting %1$d%%</string>
+    <string name="install_progress_finalizing">Finishing…</string>
+    <string name="install_failed">Installation failed: %1$s</string>
+    <string name="install_needs_stop">Stop Linux before installing or updating an image</string>
+    <string name="installed_version">Installed version: %1$s (%2$s)</string>
+
+    <string name="settings_title">Settings</string>
+    <string name="session_mode_title">Display</string>
+    <string name="session_mode_desktop">On-device desktop</string>
+    <string name="session_mode_web">Web desktop</string>
+    <string name="session_mode_none">Services only</string>
+    <string name="session_mode_desktop_desc">The desktop is shown by Termux:X11, directly on the phone or tablet screen.</string>
+    <string name="session_mode_web_desc">The desktop runs on Xvnc inside Linux and opens in any browser through noVNC (a browser on this device, or a computer via adb forward / port forwarding).</string>
+    <string name="session_mode_none_desc">No desktop; Linux services run in the background and are managed with tortixctl.</string>
+    <string name="settings_autostart">Start at boot</string>
+    <string name="settings_autostart_desc">Start Linux automatically when the device boots</string>
+    <string name="settings_open_desktop_on_start">Open the desktop after start</string>
+    <string name="settings_keep_alive">Keep running in the background</string>
+    <string name="settings_keep_alive_desc">Continue with the screen off (uses more battery)</string>
+    <string name="settings_set_as_home">Set as default home screen</string>
+    <string name="settings_set_as_home_desc">Boot straight into Linux instead of the Android launcher</string>
+    <string name="settings_install_x11">Install Termux:X11</string>
+    <string name="settings_x11_missing">The display end Termux:X11 is not installed, so the desktop cannot be shown. It is a separate GPLv3 app available on GitHub.</string>
+    <string name="settings_storage_permission">Grant storage permission</string>
+    <string name="settings_storage_permission_desc">Needed to reach /sdcard and USB drives from Linux</string>
+    <string name="settings_open_system_home">Open system home screen settings</string>
+
+    <string name="logs_title">Logs</string>
+    <string name="logs_empty">No log output yet</string>
+    <string name="about_text">tortix %1$s · Debian 13 GNU/Linux on Android</string>
+
+    <string name="notification_channel">tortix status</string>
+    <string name="notification_title">tortix is running</string>
+    <string name="notification_text">Tap to open the control panel</string>
+    <string name="notification_stop">Stop</string>
+</resources>

@@ -1,0 +1,61 @@
+# tortix desktop image: Xfce with Chinese input, Firefox and audio clients.
+# The X server itself (Termux:X11) and the PulseAudio server run on the Android side;
+# this image only contains X and PulseAudio *clients*.
+@base
+
+# --- Xfce desktop ---------------------------------------------------------
+xfce4
+xfce4-terminal
+xfce4-taskmanager
+xfce4-screenshooter
+thunar
+mousepad
+ristretto
+greybird-gtk-theme
+elementary-xfce-icon-theme
+adwaita-icon-theme
+hicolor-icon-theme
+xdg-utils
+xdg-user-dirs
+dbus-x11
+dbus-user-session
+xkb-data
+x11-xserver-utils
+x11-utils
+mesa-utils
+libgl1-mesa-dri
+
+# --- Web desktop: Xvnc inside the userland + noVNC/websockify for browsers ----
+# Used for session kind "web", when there is no Android X server (or for remote access).
+# tigervnc-tools has tigervncpasswd, needed only when the desktop is exposed on the network.
+tigervnc-standalone-server
+tigervnc-tools
+novnc
+websockify
+
+# --- Audio clients (the server is PulseAudio on the Android side) ---------
+xfce4-pulseaudio-plugin
+pavucontrol
+pulseaudio-utils
+
+# --- Fonts ----------------------------------------------------------------
+fonts-noto-cjk
+fonts-noto-color-emoji
+fonts-liberation
+fonts-dejavu
+
+# --- Web browser ----------------------------------------------------------
+firefox-esr
+firefox-esr-l10n-zh-cn
+# Chromium: the developer browser. Microsoft Edge has no official arm64 Linux
+# build (its repo declares arm64 but ships no packages), so this is the
+# same-engine stand-in: identical Blink core, Chrome Web Store, DevTools.
+chromium
+
+# --- Input methods: Fcitx 5 with Chinese engines, and a touch keyboard ----
+fcitx5
+fcitx5-chinese-addons
+fcitx5-frontend-gtk3
+fcitx5-frontend-qt5
+im-config
+onboard

@@ -1,0 +1,29 @@
+# tortix base image: a usable command-line Debian 13 ("trixie"), arm64.
+# One package per line; "@" includes another list. mmdebstrap's "apt" variant
+# already provides apt, bash, coreutils, dpkg and friends.
+bash-completion
+man-db
+ca-certificates
+curl
+wget
+git
+nano
+vim-tiny
+less
+file
+bzip2
+xz-utils
+zstd
+zip
+unzip
+rsync
+openssh-client
+iproute2
+iputils-ping
+net-tools
+bind9-dnsutils
+procps
+htop
+tzdata
+locales
+dbus
