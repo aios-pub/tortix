@@ -22,9 +22,9 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
-      - uses: android-actions/setup-android@v3
-      # proot binaries are built by `make proot` on a real device build; the unit
-      # tests only exercise the Kotlin build logic and run without them.
+      # The hosted runner ships the Android SDK with licenses pre-accepted; Gradle
+      # auto-installs any missing platform/build-tools. proot binaries are built by
+      # `make proot` in the release workflow; unit tests run without them.
       - name: Build and run JVM unit tests
         working-directory: android
         run: |
