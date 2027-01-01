@@ -88,6 +88,7 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v4   # needed for the CHANGELOG-based release notes
       - uses: actions/download-artifact@v4
         with:
           path: dist-release
