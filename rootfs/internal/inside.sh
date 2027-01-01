@@ -88,8 +88,11 @@ if [[ "$VARIANT" == dev ]]; then
   echo ">> [inside] rust via rsproxy.cn"
   RUSTUP_MIRROR="${RUSTUP_MIRROR:-https://rsproxy.cn}"
   export RUSTUP_MIRROR
-  export RUSTUP_DIST_SERVER="$RUSTUP_MIRROR"
-  export RUSTUP_UPDATE_ROOT="$RUSTUP_MIRROR/rustup"
+  # Build-time downloads may use a different mirror than the one baked into the
+  # image (e.g. official servers from CI runners, rsproxy for devices).
+  RUSTUP_FETCH_MIRROR="${RUSTUP_FETCH_MIRROR:-$RUSTUP_MIRROR}"
+  export RUSTUP_DIST_SERVER="$RUSTUP_FETCH_MIRROR"
+  export RUSTUP_UPDATE_ROOT="$RUSTUP_FETCH_MIRROR/rustup"
   export RUSTUP_HOME=/usr/local/rustup CARGO_HOME=/usr/local/cargo
   # All build artifacts land here, whatever directory the project lives in: phone
   # projects are often on /sdcard (FUSE, slow), this stays on the fast data
@@ -99,7 +102,7 @@ if [[ "$VARIANT" == dev ]]; then
   # rustup-init refuses to run when $HOME differs from the passwd home of the uid
   # (it thinks it is being run through sudo); passwd already points at /home/tortix.
   export HOME=/home/tortix
-  curl --proto '=https' --tlsv1.2 -sSf "$RUSTUP_MIRROR/rustup-init.sh" \
+  curl --proto '=https' --tlsv1.2 -sSf "$RUSTUP_FETCH_MIRROR/rustup-init.sh" \
     | sh -s -- -y --default-toolchain stable --profile minimal --no-modify-path >/tmp/rustup.log
   tail -2 /tmp/rustup.log
   install -d /usr/local/bin

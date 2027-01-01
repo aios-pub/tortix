@@ -60,6 +60,10 @@ jobs:
     name: rootfs image (${{ matrix.tier }})
     runs-on: ubuntu-24.04-arm
     needs: deb
+    env:
+      # CI runners fetch the toolchain from official servers (rsproxy is aimed at
+      # devices in China); the image still BAKES rsproxy for on-device updates.
+      RUSTUP_FETCH_MIRROR: https://static.rust-lang.org
     strategy:
       fail-fast: false
       matrix:
