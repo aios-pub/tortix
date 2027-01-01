@@ -160,8 +160,9 @@ Image tiers (sizes after unpacking):
    - **On-device desktop (Termux:X11 + hardware keyboard)**: pending verification on real devices.
 7. Optional: enable *Start at boot* in the app and select Tortix as the default home screen in
    system settings to boot straight into Linux.
-8. Phantom-process limit (Android 12+ caps an app's child processes — 32 system-wide by default;
-   a desktop hits this immediately): run once via adb
+8. Phantom-process limit (Android 12+ caps an app's child processes — 32 system-wide by default):
+   **verified that Tortix's foreground service protects the processes from being killed — normally
+   no action is needed**; on some vendor ROMs, if a startup still fails, run once via adb
    ```sh
    adb shell device_config set_sync_disabled_for_tests persistent
    adb shell device_config put activity_manager max_phantom_process_count 2147483647

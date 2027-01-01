@@ -121,7 +121,7 @@ make dist      # 汇总到 dist/ 并生成 SHA256SUMS
    - **浏览器 Web 桌面**：日常够用。实测普通字符、Enter、空格正常；中文输入建议用桌面里的 Fcitx5（Ctrl+Space 切换后打拼音，由 Linux 侧组词）或直接走 SSH（Mac 输入法在终端里完美工作）。
    - **本机桌面（Termux:X11 + 硬件键盘）**：待真机验证。
 7. 可选：设置里打开"开机自动启动"，并在系统设置里把 tortix 设为默认桌面，即可开机直进 Linux。
-8. 幻影进程限制（Android 12+ 会限制 App 的子进程数量，默认全系统 32 个；桌面一开就会撞上）：用 adb 执行一次
+8. 幻影进程限制（Android 12+ 默认限制 App 子进程 32 个）：**实测 Tortix 的前台服务可保护进程不被查杀，一般无需任何操作**；如在部分厂商 ROM 上仍遇启动失败，可执行一次
    ```sh
    adb shell device_config set_sync_disabled_for_tests persistent
    adb shell device_config put activity_manager max_phantom_process_count 2147483647

@@ -102,8 +102,19 @@ if [[ "$VARIANT" == dev ]]; then
   # rustup-init refuses to run when $HOME differs from the passwd home of the uid
   # (it thinks it is being run through sudo); passwd already points at /home/tortix.
   export HOME=/home/tortix
-  curl --proto '=https' --tlsv1.2 -sSf "$RUSTUP_FETCH_MIRROR/rustup-init.sh" \
-    | sh -s -- -y --default-toolchain stable --profile minimal --no-modify-path >/tmp/rustup.log
+  # Mirror fallback chain: the requested mirror first, then rsproxy, then official.
+  curl_ok=0
+  for m in "$RUSTUP_FETCH_MIRROR" "https://rsproxy.cn" "https://static.rust-lang.org"; do
+    echo "   trying rustup mirror: $m"
+    if curl --retry 2 --connect-timeout 25 --proto '=https' --tlsv1.2 -sSf "$m/rustup-init.sh" -o /tmp/rustup-init.sh; then
+      curl_ok=1
+      export RUSTUP_DIST_SERVER="$m"
+      export RUSTUP_UPDATE_ROOT="$m/rustup"
+      break
+    fi
+  done
+  if [ "$curl_ok" != 1 ]; then echo "   all rustup mirrors failed" >&2; exit 1; fi
+  sh /tmp/rustup-init.sh -y --default-toolchain stable --profile minimal --no-modify-path >/tmp/rustup.log
   tail -2 /tmp/rustup.log
   install -d /usr/local/bin
   # minimal profile ships rustc/cargo only; link whatever exists (rustdoc/rustfmt
