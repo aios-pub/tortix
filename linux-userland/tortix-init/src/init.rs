@@ -176,12 +176,50 @@ fn web_services(cfg: &Config) -> Vec<ServiceCfg> {
     .expect("static webvnc toml");
     webvnc.shell = Some(format!(
         "[ -x /usr/bin/websockify ] || {{ echo \"websockify is not installed: apt install websockify novnc\" >&2; exit 1; }}\n\
-         exec /usr/bin/websockify --web=/usr/share/novnc {listen}:{port} localhost:{vnc}",
+         exec /usr/bin/websockify --web={webdir} {listen}:{port} localhost:{vnc}",
+        webdir = websockify_web_dir(cfg),
         listen = web.listen,
         port = web.port,
         vnc = web.vnc_port(),
     ));
     vec![xvnc, webvnc]
+}
+
+/// Directory of the noVNC library shipped by the Debian package (`apt install novnc`).
+const SYSTEM_NOVNC: &str = "/usr/share/novnc";
+
+/// Web root of the browser-facing desktop: `<run_dir>/novnc-web` holds the bundled
+/// mobile client page (touch gestures, auto reshape on rotation) plus symlinks into
+/// the system noVNC package, so the packaged files stay untouched.
+fn web_root(cfg: &Config) -> PathBuf {
+    cfg.paths.run_dir.join("novnc-web")
+}
+
+/// What websockify should serve: our web root when the client page was written
+/// there, otherwise the stock noVNC page as a fallback.
+fn websockify_web_dir(cfg: &Config) -> String {
+    let root = web_root(cfg);
+    match std::fs::metadata(root.join("vnc.html")) {
+        Ok(_) => root.display().to_string(),
+        Err(_) => SYSTEM_NOVNC.to_string(),
+    }
+}
+
+/// Writes the mobile client page and the symlinks into the system noVNC package
+/// (`core`/`vendor` for the library, `full` for the classic UI). Safe to run again:
+/// existing files and links are replaced.
+fn prepare_web_root(root: &Path, novnc_dir: &Path) -> std::io::Result<()> {
+    std::fs::create_dir_all(root)?;
+    let page = include_str!("../assets/vnc.html");
+    std::fs::write(root.join("vnc.html"), page)?;
+    std::fs::write(root.join("index.html"), page)?;
+    for link in ["core", "vendor", "full"] {
+        let target = if link == "full" { novnc_dir } else { &novnc_dir.join(link) };
+        let path = root.join(link);
+        let _ = std::fs::remove_file(&path);
+        std::os::unix::fs::symlink(target, &path)?;
+    }
+    Ok(())
 }
 
 /// Creates the runtime directories and the files that must differ per device.
@@ -384,6 +422,11 @@ pub fn run() -> i32 {
         mgr.add(svc);
     }
     if cfg.session.kind == SessionKind::Web {
+        // The client page must be in place before websockify starts serving it.
+        match prepare_web_root(&web_root(&cfg), Path::new(SYSTEM_NOVNC)) {
+            Ok(()) => log!(log::INFO, "web client page: {}", web_root(&cfg).join("vnc.html").display()),
+            Err(e) => log!(log::WARN, "cannot write the web client page to {}: {e} (serving the stock noVNC page)", web_root(&cfg).display()),
+        }
         for svc in web_services(&cfg) {
             mgr.add_default(svc);
         }
@@ -501,6 +544,9 @@ mod tests {
     fn web_session_waits_for_xvnc_and_derives_ports() {
         let mut cfg = test_cfg();
         cfg.session.kind = SessionKind::Web;
+        // A run dir that cannot hold a client page, so websockify serves the system
+        // noVNC page below no matter where the test runs.
+        cfg.paths.run_dir = std::env::temp_dir().join(format!("tortix-init-absent-{}", std::process::id()));
         let s = session_service(&cfg).unwrap();
         assert_eq!(s.after, vec!["xvnc"]);
         let argv = s.argv().unwrap();
@@ -531,6 +577,39 @@ mod tests {
         cfg.web.port = 7070;
         let svcs = web_services(&cfg);
         assert!(svcs[1].argv().unwrap()[2].contains("127.0.0.1:7070 localhost:5903"));
+    }
+
+    #[test]
+    fn web_client_page_is_written_and_served() {
+        let tmp = std::env::temp_dir().join(format!("tortix-init-webroot-{}", std::process::id()));
+        let novnc = tmp.join("usr/share/novnc");
+        std::fs::create_dir_all(novnc.join("core")).unwrap();
+        std::fs::write(novnc.join("core/rfb.js"), b"// stub").unwrap();
+        let root = tmp.join("run/novnc-web");
+        prepare_web_root(&root, &novnc).unwrap();
+        // The page is embedded in the binary and served under both names.
+        for name in ["vnc.html", "index.html"] {
+            let page = std::fs::read_to_string(root.join(name)).unwrap();
+            assert!(page.contains("<html") && page.contains("core/rfb.js"));
+        }
+        assert_eq!(std::fs::read_link(root.join("core")).unwrap(), novnc.join("core"));
+        assert_eq!(std::fs::read_link(root.join("vendor")).unwrap(), novnc.join("vendor"));
+        assert_eq!(std::fs::read_link(root.join("full")).unwrap(), novnc);
+        // Re-running replaces the files instead of failing.
+        prepare_web_root(&root, &novnc).unwrap();
+
+        // With the page in place websockify serves our web root ...
+        let mut cfg = test_cfg();
+        cfg.session.kind = SessionKind::Web;
+        cfg.paths.run_dir = tmp.join("run");
+        let argv = web_services(&cfg)[1].argv().unwrap()[2].replace('\n', " ");
+        assert!(argv.contains(&format!("--web={}", root.display())));
+        // ... and falls back to the stock page when it is missing.
+        std::fs::remove_dir_all(&root).unwrap();
+        let argv = web_services(&cfg)[1].argv().unwrap()[2].replace('\n', " ");
+        assert!(argv.contains("--web=/usr/share/novnc"));
+
+        let _ = std::fs::remove_dir_all(&tmp);
     }
 
     #[test]

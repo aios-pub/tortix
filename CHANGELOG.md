@@ -4,7 +4,21 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions are semver-ish (pre-1.0: breaking changes bump the minor version).
 
-## [0.1.4] - 2027-01-01
+## [0.1.6] - 2027-01-01
+
+### Changed
+
+- **Touch-friendly web desktop with rotation support** — tortix-init now writes a
+  mobile-optimized client page (`<run_dir>/novnc-web`, served by websockify at
+  `/vnc.html` instead of the stock page): tap = left click, drag = press-and-drag,
+  long press = right click (with haptic feedback), two fingers = scroll, a keyboard
+  button for typing, and the desktop automatically reshapes on window/rotation
+  changes (RFB remote resize, scale-to-fit as fallback). The stock full noVNC UI
+  stays available at `/full/vnc.html`; `resize=scale` keeps the old fixed-geometry
+  behavior. When the custom page cannot be written, websockify falls back to the
+  packaged noVNC page.
+
+## [0.1.5] - 2027-01-01
 
 ### Changed
 
@@ -12,6 +26,15 @@ versions are semver-ish (pre-1.0: breaking changes bump the minor version).
   single-app solution: install the APK, import an image, and the desktop renders
   in-app. Web desktop and Termux:X11 remain available for power users who prefer
   them, but the default flow requires nothing external.
+
+## [0.1.4] - 2027-01-01
+
+### Added
+
+- In-app VNC desktop viewer — the desktop renders inside the app itself with a
+  single APK, no companion apps needed.
+- CI: rustup mirror fallback chain (fetch mirror → rsproxy → official) so
+  toolchain downloads survive flaky mirrors.
 
 ## [0.1.3] - 2027-01-01
 

@@ -202,11 +202,13 @@ class TortixRuntime private constructor(private val app: Application) {
     /** Session mode the next start uses; see [Settings.MODES]. */
     val sessionMode: String get() = settings.sessionMode
 
-    /** noVNC page of the web desktop. websockify listens on 127.0.0.1 inside the userland,
-     * which shares Android's network namespace, so the address is the same on the device
-     * and on a computer after `adb forward tcp:6080 tcp:6080`. The query makes noVNC
-     * connect at once and scale the desktop to the browser window. */
-    val webUrl: String get() = "http://127.0.0.1:$WEB_PORT/vnc.html?autoconnect=true&resize=scale"
+    /** Page of the web desktop: the touch-optimized client that tortix-init writes into
+     * the userland (tap = left click, drag, long press = right click, two-finger scroll;
+     * the desktop reshapes itself on rotation). websockify listens on 127.0.0.1 inside
+     * the userland, which shares Android's network namespace, so the address is the same
+     * on the device and on a computer after `adb forward tcp:6080 tcp:6080`. The query
+     * connects at once and lets the server reshape the desktop to the browser window. */
+    val webUrl: String get() = "http://127.0.0.1:$WEB_PORT/vnc.html?autoconnect=true&resize=remote"
 
     /** Name servers of the active network; Android keeps them out of /etc/resolv.conf. */
     private fun dnsServers(): List<String> = try {

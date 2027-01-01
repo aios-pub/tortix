@@ -52,10 +52,14 @@ tortix-init via `TORTIX_SESSION`, which overrides `/etc/tortix/tortix.conf` in t
 | **Web desktop** | nothing | The desktop runs on an Xvnc inside Linux (`:1`, localhost only) and is operated from a browser via the noVNC page; ideal for remote access, environments without an X server, or using the tablet's Linux from a computer |
 | **Services only** | nothing | No desktop; services (sshd etc.) run in the background, managed with `tortixctl` |
 
-The web desktop is at `http://127.0.0.1:6080/vnc.html` (append `?autoconnect=true&resize=scale` to
-connect automatically and scale to the browser window; Xvnc and websockify listen on localhost
+The web desktop is at `http://127.0.0.1:6080/vnc.html` (append `?autoconnect=true&resize=remote` to
+connect automatically; Xvnc and websockify listen on localhost
 inside the userland, which shares the network namespace with Android — so the address is the same
-on the device and on a computer):
+on the device and on a computer). The served page is a touch-optimized client built for phones:
+tap = left click, drag = press-and-drag, long press = right click, two fingers = scroll, and the
+desktop reshapes itself when you rotate the screen (remote resize; with `resize=scale` the server
+geometry stays fixed and is only scaled to fit). A keyboard button forwards typing to the remote
+(no IME composition). The classic full noVNC UI remains at `/full/vnc.html`:
 
 - **Browser on the device**: open the address directly, or tap *Open in browser* in the app.
 - **Browser on a computer**: `adb forward tcp:6080 tcp:6080`, then open the same address.

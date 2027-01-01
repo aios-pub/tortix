@@ -44,7 +44,7 @@ App 的"设置 → 显示方式"里选择，下次启动生效（宿主通过 `T
 | **Web 桌面** | 无 | 桌面跑在 Linux 内部的 Xvnc（`:1`，仅监听本机）里，浏览器打开 noVNC 页面操作；适合远程访问、没有 X server 的环境、从电脑上用平板的 Linux |
 | **仅服务** | 无 | 不启动桌面，只跑服务（sshd 等），`tortixctl` 管理 |
 
-Web 桌面的访问地址是 `http://127.0.0.1:6080/vnc.html`（加 `?autoconnect=true&resize=scale` 可自动连接并缩放到浏览器窗口大小；Xvnc 和 websockify 都只监听用户态内部的 localhost，而用户态与 Android 共享网络命名空间，所以地址在设备和电脑上相同）：
+Web 桌面的访问地址是 `http://127.0.0.1:6080/vnc.html`（加 `?autoconnect=true&resize=remote` 可自动连接；Xvnc 和 websockify 都只监听用户态内部的 localhost，而用户态与 Android 共享网络命名空间，所以地址在设备和电脑上相同）。页面是专为手机优化的触摸客户端：轻点 = 左键单击，拖动 = 按住拖拽，长按 = 右键，双指滑动 = 滚轮；旋转屏幕时桌面会自动重排（远程 resize；`resize=scale` 则保持服务器几何尺寸仅等比缩放）。键盘按钮可把输入转发给远端（不支持输入法组合）。经典完整版 noVNC 页面仍在 `/full/vnc.html`：
 
 - **设备上的浏览器**：直接打开上面的地址，或点 App 里的"在浏览器中打开"。
 - **电脑上的浏览器**：`adb forward tcp:6080 tcp:6080`，然后打开同一地址。
