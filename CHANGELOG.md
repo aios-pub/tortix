@@ -4,6 +4,13 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions are semver-ish (pre-1.0: breaking changes bump the minor version).
 
+## [0.1.13] - 2027-01-02
+
+### Fixed
+
+- Tapping 日志 now scrolls the log card into view — it sits below the settings
+  card, so the tap previously looked like a dead button.
+
 ## [0.1.12] - 2027-01-02
 
 ### Added

@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
@@ -78,6 +79,7 @@ fun MainScreen(vm: TortixViewModel = viewModel(), autoStart: Boolean = false, im
     val view = LocalView.current
     var showLogs by rememberSaveable { mutableStateOf(false) }
     var showViewer by remember { mutableStateOf(false) }
+    val listState = rememberLazyListState()
     var imageUrl by rememberSaveable { mutableStateOf(vm.settings.imageUrl) }
     var sessionMode by remember { mutableStateOf(vm.sessionMode) }
     var storageGranted by remember {
@@ -140,7 +142,15 @@ fun MainScreen(vm: TortixViewModel = viewModel(), autoStart: Boolean = false, im
             VncScreen(onExit = { showViewer = false }, diagnose = vm::vncDiagnostics)
             return@Scaffold
         }
+        // The log card sits below the (long) settings card: without scrolling to
+        // it, toggling 日志 looks like a dead button.
+        val installCardVisible = !installed || installState.busy || installState is InstallState.Failed
+        val logIndex = if (installCardVisible) 2 else 1
+        LaunchedEffect(showLogs) {
+            if (showLogs) runCatching { listState.animateScrollToItem(logIndex) }
+        }
         LazyColumn(
+            state = listState,
             modifier = Modifier.fillMaxSize().padding(padding),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
@@ -156,7 +166,7 @@ fun MainScreen(vm: TortixViewModel = viewModel(), autoStart: Boolean = false, im
                     onShowDesktop = { showViewer = true },
                 )
             }
-            if (!installed || installState.busy || installState is InstallState.Failed) {
+            if (installCardVisible) {
                 item {
                     InstallCard(
                         installState = installState,
