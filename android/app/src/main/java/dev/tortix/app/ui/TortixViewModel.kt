@@ -66,6 +66,27 @@ class TortixViewModel(app: Application) : AndroidViewModel(app) {
 
     val x11Installed: Boolean get() = runtime.xServer.isInstalled()
 
+    /** Why the in-app viewer cannot reach Xvnc: whether the image contains the
+     *  desktop components at all, plus the tail of the xvnc service log. Called
+     *  from a worker thread. */
+    fun vncDiagnostics(): String {
+        val app = getApplication<Application>()
+        val out = StringBuilder()
+        if (File(runtime.dirs.rootfs, "usr/bin/Xvnc").exists()) {
+            out.append(app.getString(R.string.diag_has_xvnc)).append('\n')
+        } else {
+            out.append(app.getString(R.string.diag_no_xvnc)).append('\n')
+        }
+        val xvncLog = File(runtime.dirs.rootfs, "var/log/tortix/xvnc.log")
+        if (xvncLog.exists()) {
+            out.append(app.getString(R.string.diag_log_tail)).append('\n')
+            out.append(xvncLog.readLines().takeLast(8).joinToString("\n"))
+        } else {
+            out.append('\n').append(app.getString(R.string.diag_no_log))
+        }
+        return out.take(1500).toString()
+    }
+
 
     override fun onCleared() {
         Shizuku.removeRequestPermissionResultListener(shizukuPermissionListener)

@@ -135,7 +135,7 @@ fun MainScreen(vm: TortixViewModel = viewModel(), autoStart: Boolean = false, im
         if (showViewer && sessionMode == AppSettings.MODE_APP) {
             // Fullscreen in-app desktop; the viewer's back button returns here
             // without stopping Linux, so the Web address below stays copyable.
-            VncScreen(onExit = { showViewer = false })
+            VncScreen(onExit = { showViewer = false }, diagnose = vm::vncDiagnostics)
             return@Scaffold
         }
         LazyColumn(
@@ -231,13 +231,6 @@ private fun StatusCard(
                         )
                     }
                 }
-            }
-            if (state is TortixRuntime.State.Failed && Build.VERSION.SDK_INT >= 31) {
-                Text(
-                    stringResource(R.string.phantom_hint),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.error,
-                )
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 val busy = state is TortixRuntime.State.Starting || state is TortixRuntime.State.Stopping
@@ -409,35 +402,6 @@ private fun SettingsCard(
             TextButton(onClick = {
                 runCatching { context.startActivity(Intent(Settings.ACTION_HOME_SETTINGS)) }
             }) { Text(stringResource(R.string.settings_set_as_home)) }
-        }
-    }
-    if (Build.VERSION.SDK_INT >= 31) {
-        PhantomFixCard(vm)
-    }
-}
-
-@Composable
-private fun PhantomFixCard(vm: TortixViewModel) {
-    val context = LocalContext.current
-    val clipboard = androidx.compose.ui.platform.LocalClipboardManager.current
-    Card(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
-        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(stringResource(R.string.phantom_card_title), style = MaterialTheme.typography.titleSmall)
-            Text(stringResource(R.string.phantom_card_desc), style = MaterialTheme.typography.bodySmall)
-            val cmds = stringResource(R.string.phantom_commands)
-            Button(onClick = { clipboard.setText(AnnotatedString(cmds)) }) {
-                Text(stringResource(R.string.phantom_copy))
-            }
-            Text(cmds, style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace)
-            val shizukuStatus by vm.companionStatus.collectAsStateWithLifecycle()
-            val shizukuBusy by vm.companionBusy.collectAsStateWithLifecycle()
-            Button(
-                onClick = vm::fixPhantomViaShizuku,
-                enabled = !shizukuBusy,
-            ) { Text(stringResource(R.string.shizuku_fix_btn)) }
-            shizukuStatus?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
-            Text(stringResource(R.string.shizuku_need), style = MaterialTheme.typography.bodySmall)
-            Text(stringResource(R.string.phantom_no_pc), style = MaterialTheme.typography.bodySmall)
         }
     }
 }

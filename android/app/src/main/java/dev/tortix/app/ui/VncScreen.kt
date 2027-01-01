@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -31,6 +32,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.painter.BitmapPainter
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
@@ -49,11 +51,12 @@ import kotlin.math.abs
  *  the userland. Touch = mouse (drag = move, long-press = right click,
  *  two-finger drag = scroll), toggle-able IME bar = keyboard. */
 @Composable
-fun VncScreen(onExit: () -> Unit) {
+fun VncScreen(onExit: () -> Unit, diagnose: () -> String = { "" }) {
     val context = LocalContext.current
     var bitmap by remember { mutableStateOf<Bitmap?>(null) }
     var status by remember { mutableStateOf<String?>(null) }
     var gaveUp by remember { mutableStateOf(false) }
+    var diag by remember { mutableStateOf("") }
     var viewSize by remember { mutableStateOf(IntSize.Zero) }
     var keyboardOn by remember { mutableStateOf(false) }
     var imeText by remember { mutableStateOf("") }
@@ -89,6 +92,7 @@ fun VncScreen(onExit: () -> Unit) {
                 attempts += 1
                 if (attempts >= 20) {
                     status = context.getString(R.string.vnc_failed, "127.0.0.1:5901", reason)
+                    diag = runCatching { diagnose() }.getOrDefault("")
                     gaveUp = true
                     break
                 }
@@ -106,11 +110,10 @@ fun VncScreen(onExit: () -> Unit) {
         Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
             val bmp = bitmap
             if (bmp == null) {
-                Text(
-                    status ?: stringResource(R.string.vnc_connecting),
-                    color = Color.White,
-                    modifier = Modifier.align(Alignment.Center).padding(16.dp),
-                )
+                // Status text (connecting / failure + diagnostics) renders in the
+                // overlay Column below; keep the placeholder silent to avoid two
+                // overlapping texts.
+                Spacer(Modifier.fillMaxSize())
             } else {
                 Image(
                     painter = BitmapPainter(bmp.asImageBitmap()),
@@ -181,6 +184,15 @@ fun VncScreen(onExit: () -> Unit) {
                             style = MaterialTheme.typography.bodySmall,
                             modifier = Modifier.padding(top = 8.dp),
                         )
+                        if (diag.isNotBlank()) {
+                            Text(
+                                diag,
+                                color = Color(0xFFCCCCCC),
+                                style = MaterialTheme.typography.bodySmall,
+                                fontFamily = FontFamily.Monospace,
+                                modifier = Modifier.padding(top = 8.dp),
+                            )
+                        }
                     }
                 }
             }

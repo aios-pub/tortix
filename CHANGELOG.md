@@ -4,6 +4,21 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions are semver-ish (pre-1.0: breaking changes bump the minor version).
 
+## [0.1.9] - 2027-01-02
+
+### Changed
+
+- **Removed every third-party-app guide from the home screen** — the phantom-process
+  fix card (Shizuku / Termux / adb commands) is gone; Tortix now relies solely on
+  its own foreground service to keep the desktop processes alive.
+
+### Fixed
+
+- The viewer failure screen now shows **automatic diagnostics**: whether the
+  imported image contains Xvnc at all (base variant = no desktop), and the last
+  lines of the xvnc service log, so the actual cause is visible in the app.
+- Fixed two overlapping status texts on the connecting screen.
+
 ## [0.1.8] - 2027-01-01
 
 ### Fixed

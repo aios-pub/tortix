@@ -67,7 +67,11 @@ settings put global settings_enable_monitor_phantom_procs false</string>
     <string name="vnc_retrying">Desktop not ready yet, retrying (attempt %1$d): %2$s</string>
     <string name="vnc_failed">Cannot connect to %1$s: %2$s</string>
     <string name="vnc_retry">Retry</string>
-    <string name="vnc_failed_hint">Check: 1) the xvnc service in the log; 2) the Android 12+ phantom-process fix; 3) that the imported image includes a desktop (desktop or dev variant).</string>
+    <string name="vnc_failed_hint">Tap "Retry"; if it keeps failing, see the automatic diagnostics below.</string>
+    <string name="diag_has_xvnc">✓ The image contains Xvnc</string>
+    <string name="diag_no_xvnc">✗ The image has no /usr/bin/Xvnc: it was built without desktop components (base variant). Import a desktop or dev variant image.</string>
+    <string name="diag_log_tail">xvnc service log (last lines):</string>
+    <string name="diag_no_log">✗ No xvnc service log — the xvnc service never started (see the Log card on the main screen). On Android 12+ devices keep Tortix in the foreground so the system does not kill its background processes.</string>
     <string name="vnc_back">Back</string>
     <string name="vnc_keyboard">Keyboard</string>
     <string name="vnc_type_hint">Type to send to the desktop</string>
