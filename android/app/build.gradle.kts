@@ -18,8 +18,8 @@ android {
         // through app stores.
         minSdk = 28
         targetSdk = 28
-        versionCode = 3
-        versionName = "0.1.2"
+        versionCode = 4
+        versionName = "0.1.3"
 
         ndk {
             // The rootfs images and proot are arm64 only.
@@ -59,6 +59,7 @@ android {
 
     buildFeatures {
         compose = true
+        aidl = true
         buildConfig = true
     }
 }
@@ -70,6 +71,10 @@ kotlin {
 }
 
 dependencies {
+    // Shizuku: lets Tortix run one-time system fixes (phantom-process limit) via a
+    // user-started ADB-identity server, without a computer. Apache-2.0.
+    implementation("dev.rikka.shizuku:api:13.1.5")
+    implementation("dev.rikka.shizuku:provider:13.1.5")
     val composeBom = platform("androidx.compose:compose-bom:2025.01.00")
     implementation(composeBom)
     implementation("androidx.compose.material3:material3")

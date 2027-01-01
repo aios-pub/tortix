@@ -54,6 +54,13 @@ device_config put activity_manager max_phantom_process_count 2147483647
 settings put global settings_enable_monitor_phantom_procs false</string>
     <string name="phantom_copy">复制命令</string>
     <string name="phantom_no_pc">没有电脑：手机上安装 Termux（下方按钮），打开系统设置的“开发者选项 → 无线调试”，然后在 Termux 里执行：pkg install android-tools &amp;&amp; adb pair（按提示输入设置里显示的配对码）&amp;&amp; adb connect（用无线调试页显示的端口）&amp;&amp; adb shell，粘贴上面三行回车。之后即可正常启动。</string>
+    <string name="shizuku_fix_btn">通过 Shizuku 一键修复</string>
+    <string name="shizuku_need">方式：先安装并打开 Shizuku 应用（应用内图形化配对，无需命令行），再点上方按钮。</string>
+    <string name="shizuku_get">安装 Shizuku（GitHub）</string>
+    <string name="shizuku_not_running">Shizuku 未运行：请打开 Shizuku 应用并启动</string>
+    <string name="shizuku_grant_hint">请在 Shizuku 弹窗中允许 Tortix 访问，然后再次点击按钮</string>
+    <string name="shizuku_running">正在通过 Shizuku 执行修复…</string>
+    <string name="shizuku_done">修复完成：幻影进程限制已关闭</string>
     <string name="phantom_get_termux">下载 Termux（F-Droid）</string>
     <string name="phantom_hint">Android 12+：启动失败或进程被杀，通常是幻影进程限制——请先用 adb 执行项目 README 中的三条命令</string>
     <string name="settings_x11_missing">显示端 Termux:X11 未安装，桌面无法显示。它是 GPLv3 的独立应用，可从 GitHub 下载。</string>

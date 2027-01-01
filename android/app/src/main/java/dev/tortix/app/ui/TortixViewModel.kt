@@ -14,6 +14,9 @@ import dev.tortix.app.runtime.TortixRuntime
 import dev.tortix.app.service.TortixService
 import dev.tortix.app.R
 import dev.tortix.app.util.Logger
+import rikka.shizuku.Shizuku
+import dev.tortix.app.TortixFixServiceImpl
+import dev.tortix.app.TortixFixService
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -67,6 +70,59 @@ class TortixViewModel(app: Application) : AndroidViewModel(app) {
      * upstream GitHub release and hands it to the system package installer. */
     private val NIGHTLY_API =
         "https://api.github.com/repos/termux/termux-x11/releases/tags/nightly"
+
+    private val shizukuPermissionListener =
+        Shizuku.OnRequestPermissionResultListener { requestCode, grantResult ->
+            if (requestCode == SHIZUKU_REQUEST_CODE && grantResult == android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                fixPhantomViaShizuku()
+            }
+        }
+
+    init {
+        Shizuku.addRequestPermissionResultListener(shizukuPermissionListener)
+    }
+
+    override fun onCleared() {
+        Shizuku.removeRequestPermissionResultListener(shizukuPermissionListener)
+        super.onCleared()
+    }
+
+    /** Runs the phantom-process fix through Shizuku (user-started adb identity). */
+    fun fixPhantomViaShizuku() {
+        val ctx = getApplication<Application>()
+        if (!Shizuku.pingBinder()) {
+            _companionStatus.value = ctx.getString(R.string.shizuku_not_running)
+            return
+        }
+        if (Shizuku.checkSelfPermission() != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            Shizuku.requestPermission(SHIZUKU_REQUEST_CODE)
+            _companionStatus.value = ctx.getString(R.string.shizuku_grant_hint)
+            return
+        }
+        _companionBusy.value = true
+        _companionStatus.value = ctx.getString(R.string.shizuku_running)
+        val args = Shizuku.UserServiceArgs(
+            android.content.ComponentName(ctx, TortixFixServiceImpl::class.java)
+        ).processNameSuffix("phantom_fix").version(1)
+        val connection = object : android.content.ServiceConnection {
+            override fun onServiceConnected(name: android.content.ComponentName?, binder: android.os.IBinder?) {
+                try {
+                    val svc = TortixFixService.Stub.asInterface(binder)
+                    val result = svc.applyFix()
+                    _companionStatus.value = ctx.getString(R.string.shizuku_done) + "\n" + result
+                    ctx.unbindService(this)
+                } catch (e: Exception) {
+                    _companionStatus.value = e.message ?: e.toString()
+                    ctx.unbindService(this)
+                } finally {
+                    _companionBusy.value = false
+                }
+            }
+
+            override fun onServiceDisconnected(name: android.content.ComponentName?) {}
+        }
+        Shizuku.bindUserService(args, connection)
+    }
 
     private val _companionBusy = MutableStateFlow(false)
     val companionBusy: StateFlow<Boolean> = _companionBusy.asStateFlow()
@@ -254,6 +310,7 @@ class TortixViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     companion object {
+        private const val SHIZUKU_REQUEST_CODE = 9001
         private const val MAX_LOG_BYTES = 48L * 1024
         private const val MAX_LOG_LINES = 160
     }

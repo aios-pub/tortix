@@ -54,6 +54,13 @@ device_config put activity_manager max_phantom_process_count 2147483647
 settings put global settings_enable_monitor_phantom_procs false</string>
     <string name="phantom_copy">Copy commands</string>
     <string name="phantom_no_pc">No computer needed: install Termux (button below), enable Developer options → Wireless debugging on the phone, then in Termux run: pkg install android-tools &amp;&amp; adb pair (enter the pairing code shown in settings) &amp;&amp; adb connect (use the port from the wireless debugging screen) &amp;&amp; adb shell, paste the three lines above, press Enter. After that the desktop starts normally.</string>
+    <string name="shizuku_fix_btn">One-tap fix via Shizuku</string>
+    <string name="shizuku_need">How: install and open the Shizuku app (in-app graphical pairing, no command line), then tap the button above.</string>
+    <string name="shizuku_get">Install Shizuku (GitHub)</string>
+    <string name="shizuku_not_running">Shizuku is not running: open the Shizuku app and start it</string>
+    <string name="shizuku_grant_hint">Grant access in the Shizuku dialog, then tap the button again</string>
+    <string name="shizuku_running">Applying the fix through Shizuku…</string>
+    <string name="shizuku_done">Done: the phantom-process limit is disabled</string>
     <string name="phantom_get_termux">Get Termux (F-Droid)</string>
     <string name="phantom_hint">Android 12+: a startup failure or killed processes is usually the phantom-process limit — run the three adb commands from the project README first</string>
     <string name="settings_x11_missing">The display end Termux:X11 is not installed, so the desktop cannot be shown. It is a separate GPLv3 app available on GitHub.</string>

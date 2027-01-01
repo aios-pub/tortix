@@ -392,12 +392,12 @@ private fun SettingsCard(
         }
     }
     if (Build.VERSION.SDK_INT >= 31) {
-        PhantomFixCard()
+        PhantomFixCard(vm)
     }
 }
 
 @Composable
-private fun PhantomFixCard() {
+private fun PhantomFixCard(vm: TortixViewModel) {
     val context = LocalContext.current
     val clipboard = androidx.compose.ui.platform.LocalClipboardManager.current
     Card(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
@@ -409,9 +409,20 @@ private fun PhantomFixCard() {
                 Text(stringResource(R.string.phantom_copy))
             }
             Text(cmds, style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace)
+            val shizukuStatus by vm.companionStatus.collectAsStateWithLifecycle()
+            val shizukuBusy by vm.companionBusy.collectAsStateWithLifecycle()
+            Button(
+                onClick = vm::fixPhantomViaShizuku,
+                enabled = !shizukuBusy,
+            ) { Text(stringResource(R.string.shizuku_fix_btn)) }
+            shizukuStatus?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+            Text(stringResource(R.string.shizuku_need), style = MaterialTheme.typography.bodySmall)
             Text(stringResource(R.string.phantom_no_pc), style = MaterialTheme.typography.bodySmall)
             TextButton(onClick = { openUrl(context, "https://f-droid.org/packages/com.termux/") }) {
                 Text(stringResource(R.string.phantom_get_termux))
+            }
+            TextButton(onClick = { openUrl(context, "https://github.com/RikkaApps/Shizuku/releases/latest") }) {
+                Text(stringResource(R.string.shizuku_get))
             }
         }
     }

@@ -4,6 +4,16 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions are semver-ish (pre-1.0: breaking changes bump the minor version).
 
+## [0.1.3] - 2027-01-01
+
+### Added
+
+- **One-tap phantom-process fix via Shizuku** — install the Shizuku app, pair
+  inside its UI (Android 11+, no computer, no command line), start it via
+  Wireless debugging, then tap the fix button in Tortix. No Termux needed.
+- New launcher icon: a geometric tortoise carrying its home (adaptive icon with
+  Android 13+ themed/monochrome support).
+
 ## [0.1.2] - 2027-01-01
 
 ### Added
