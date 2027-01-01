@@ -4,6 +4,15 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions are semver-ish (pre-1.0: breaking changes bump the minor version).
 
+## [0.1.4] - 2027-01-01
+
+### Changed
+
+- Removed the on-device desktop mode (Termux:X11) from the UI — Tortix is now a
+  single-app solution: install the APK, import an image, and the desktop renders
+  in-app. Web desktop and Termux:X11 remain available for power users who prefer
+  them, but the default flow requires nothing external.
+
 ## [0.1.3] - 2027-01-01
 
 ### Added

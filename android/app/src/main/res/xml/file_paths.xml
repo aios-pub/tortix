@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<paths>
-    <!-- Companion APKs (e.g. Termux:X11) fetched in-app and handed to the
-         system package installer via FileProvider. -->
-    <external-files-path name="companion" path="companion/" />
-</paths>

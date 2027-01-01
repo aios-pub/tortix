@@ -46,10 +46,6 @@
     <string name="settings_keep_alive_desc">Continue with the screen off (uses more battery)</string>
     <string name="settings_set_as_home">Set as default home screen</string>
     <string name="settings_set_as_home_desc">Boot straight into Linux instead of the Android launcher</string>
-        <string name="settings_install_x11">One-tap install Termux:X11</string>
-    <string name="settings_x11_open_releases">Open the Termux:X11 releases page</string>
-    <string name="x11_fetching">Fetching Termux:X11…</string>
-    <string name="x11_downloading">Downloading Termux:X11</string>
     <string name="phantom_card_title">Fix the phantom-process limit (Android 12+)</string>
     <string name="phantom_card_desc">The desktop spawns many processes; beyond the system default cap (32) they get killed, causing startup failures or a black screen. These three commands disable that limit (one-time).</string>
     <string name="phantom_commands">device_config set_sync_disabled_for_tests persistent
@@ -71,7 +67,6 @@ settings put global settings_enable_monitor_phantom_procs false</string>
     <string name="vnc_type_hint">Type to send to the desktop</string>
     <string name="phantom_get_termux">Get Termux (F-Droid)</string>
     <string name="phantom_hint">Android 12+: a startup failure or killed processes is usually the phantom-process limit — run the three adb commands from the project README first</string>
-    <string name="settings_x11_missing">The display end Termux:X11 is not installed, so the desktop cannot be shown. It is a separate GPLv3 app available on GitHub.</string>
     <string name="settings_storage_permission">Grant storage permission</string>
     <string name="settings_storage_permission_desc">Needed to reach /sdcard and USB drives from Linux</string>
     <string name="settings_open_system_home">Open system home screen settings</string>

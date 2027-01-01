@@ -54,7 +54,6 @@ import dev.tortix.app.BuildConfig
 import dev.tortix.app.R
 import dev.tortix.app.runtime.TortixRuntime
 import dev.tortix.app.runtime.Settings as AppSettings
-import dev.tortix.app.runtime.XServerLauncher
 
 private fun formatBytes(bytes: Long): String = when {
     bytes >= 1L shl 30 -> "%.1f GB".format(bytes / (1L shl 30).toDouble())
@@ -368,21 +367,7 @@ private fun SettingsCard(
                 vm.setKeepAlive(v)
             }
 
-            if (!x11Installed && sessionMode == AppSettings.MODE_DESKTOP) {
-                Spacer(Modifier.height(8.dp))
-                Text(stringResource(R.string.settings_x11_missing), style = MaterialTheme.typography.bodySmall)
-                val companionBusy by vm.companionBusy.collectAsStateWithLifecycle()
-                val companionStatus by vm.companionStatus.collectAsStateWithLifecycle()
-                Button(
-                    onClick = vm::installTermuxX11,
-                    enabled = !companionBusy,
-                    modifier = Modifier.padding(top = 4.dp),
-                ) { Text(stringResource(R.string.settings_install_x11)) }
-                companionStatus?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
-                TextButton(onClick = { openUrl(context, XServerLauncher.DOWNLOAD_URL) }) {
-                    Text(stringResource(R.string.settings_x11_open_releases))
-                }
-            }
+
             if (!storageGranted) {
                 TextButton(onClick = onRequestStorage) { Text(stringResource(R.string.settings_storage_permission)) }
             }
@@ -418,19 +403,12 @@ private fun PhantomFixCard(vm: TortixViewModel) {
             shizukuStatus?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
             Text(stringResource(R.string.shizuku_need), style = MaterialTheme.typography.bodySmall)
             Text(stringResource(R.string.phantom_no_pc), style = MaterialTheme.typography.bodySmall)
-            TextButton(onClick = { openUrl(context, "https://f-droid.org/packages/com.termux/") }) {
-                Text(stringResource(R.string.phantom_get_termux))
-            }
-            TextButton(onClick = { openUrl(context, "https://github.com/RikkaApps/Shizuku/releases/latest") }) {
-                Text(stringResource(R.string.shizuku_get))
-            }
         }
     }
 }
 
 private val SESSION_MODE_LABELS = listOf(
     AppSettings.MODE_APP to R.string.session_mode_app,
-    AppSettings.MODE_DESKTOP to R.string.session_mode_desktop,
     AppSettings.MODE_WEB to R.string.session_mode_web,
     AppSettings.MODE_NONE to R.string.session_mode_none,
 )

@@ -34,7 +34,7 @@
     <string name="session_mode_desktop">本机桌面</string>
     <string name="session_mode_web">Web 桌面</string>
     <string name="session_mode_none">仅服务</string>
-    <string name="session_mode_desktop_desc">桌面显示在 Termux:X11 里，直接使用手机 / 平板的屏幕和触控（需先安装 Termux:X11）。</string>
+    <string name="session_mode_desktop_desc">桌面显示在 Termux:X11 里（需先安装 Termux:X11，可在设置中一键安装）。</string>
     <string name="session_mode_web_desc">桌面运行在 Linux 内部的 Xvnc 中，通过 noVNC 在任意浏览器里打开（本机浏览器，或电脑经 adb forward / 端口转发访问）。</string>
     <string name="session_mode_none_desc">不启动桌面，只在后台运行 Linux 服务，用 tortixctl 管理。</string>
     <string name="session_mode_app_desc">桌面直接显示在 App 内（内置 VNC 客户端连接 Xvnc），无需 Termux:X11，无需浏览器。
@@ -46,10 +46,6 @@
     <string name="settings_keep_alive_desc">息屏后继续运行（更耗电）</string>
     <string name="settings_set_as_home">设为默认桌面</string>
     <string name="settings_set_as_home_desc">开机直接进入 Linux，不显示 Android 桌面</string>
-        <string name="settings_install_x11">一键安装 Termux:X11</string>
-    <string name="settings_x11_open_releases">打开 Termux:X11 发布页</string>
-    <string name="x11_fetching">正在获取 Termux:X11…</string>
-    <string name="x11_downloading">正在下载 Termux:X11</string>
     <string name="phantom_card_title">Android 12+ 修复幻影进程限制</string>
     <string name="phantom_card_desc">桌面进程较多，超过系统默认上限（32 个）会被查杀，导致启动失败或黑屏。下面三条命令关闭该限制（需要一次性执行）。</string>
     <string name="phantom_commands">device_config set_sync_disabled_for_tests persistent
@@ -71,7 +67,6 @@ settings put global settings_enable_monitor_phantom_procs false</string>
     <string name="vnc_type_hint">输入发送到桌面</string>
     <string name="phantom_get_termux">下载 Termux（F-Droid）</string>
     <string name="phantom_hint">Android 12+：启动失败或进程被杀，通常是幻影进程限制——请先用 adb 执行项目 README 中的三条命令</string>
-    <string name="settings_x11_missing">显示端 Termux:X11 未安装，桌面无法显示。它是 GPLv3 的独立应用，可从 GitHub 下载。</string>
     <string name="settings_storage_permission">授予存储权限</string>
     <string name="settings_storage_permission_desc">用于在 Linux 中访问 /sdcard 和 U 盘</string>
     <string name="settings_open_system_home">打开系统桌面设置</string>
