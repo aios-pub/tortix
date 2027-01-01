@@ -42,7 +42,7 @@ fi
 echo ">> building $IMAGE from $MIRROR"
 docker run --rm --privileged --platform linux/arm64 \
   "${MOUNTS[@]}" \
-  -e MIRROR -e VARIANT -e VERSION -e IMAGE \
+  -e MIRROR -e VARIANT -e VERSION -e IMAGE -e RUSTUP_FETCH_MIRROR \
   debian:trixie bash /rootfs/internal/build.sh
 
 echo ">> wrote dist/$IMAGE"
