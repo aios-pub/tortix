@@ -48,7 +48,7 @@ if [[ -f /tortix-init.deb ]]; then
 fi
 BUILD_HOOKS+=(
   "--customize-hook=install -D -m 755 /rootfs/internal/inside.sh \$1/tortix-build/inside.sh"
-  "--customize-hook=env MIRROR=$MIRROR VARIANT=$VARIANT VERSION=$VERSION chroot \$1 /bin/bash /tortix-build/inside.sh"
+  "--customize-hook=env MIRROR=$MIRROR VARIANT=$VARIANT VERSION=$VERSION RUSTUP_FETCH_MIRROR=$RUSTUP_FETCH_MIRROR chroot \$1 /bin/bash /tortix-build/inside.sh"
   "--customize-hook=rm -rf \$1/tortix-build"
 )
 
