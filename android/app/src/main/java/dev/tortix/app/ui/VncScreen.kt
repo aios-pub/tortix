@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.dp
 import dev.tortix.app.R
 import dev.tortix.app.runtime.VncClient
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 
@@ -52,9 +53,11 @@ fun VncScreen(onExit: () -> Unit) {
     val context = LocalContext.current
     var bitmap by remember { mutableStateOf<Bitmap?>(null) }
     var status by remember { mutableStateOf<String?>(null) }
+    var gaveUp by remember { mutableStateOf(false) }
     var viewSize by remember { mutableStateOf(IntSize.Zero) }
     var keyboardOn by remember { mutableStateOf(false) }
     var imeText by remember { mutableStateOf("") }
+    var retryKey by remember { mutableStateOf(0) }
     val scope = rememberCoroutineScope()
     val client = remember { VncClient("127.0.0.1", 5901) }
 
@@ -69,12 +72,34 @@ fun VncScreen(onExit: () -> Unit) {
         client.keyEvent(keysym, false)
     }
 
-    DisposableEffect(Unit) {
+    DisposableEffect(retryKey) {
+        gaveUp = false
+        bitmap = null
+        status = context.getString(R.string.vnc_connecting)
         client.onFrame = { bmp -> bitmap = bmp }
         client.onServerInit = { _, _, _ -> status = null }
-        client.onClosed = { reason -> status = reason ?: context.getString(R.string.vnc_disconnected) }
-        scope.launch(Dispatchers.IO) { client.start() }
-        onDispose { client.stop() }
+        val job = scope.launch(Dispatchers.IO) {
+            // Xvnc and the desktop services come up one after another, so the first
+            // connect can land before the server listens: retry for ~40s, then give
+            // up with a manual retry button instead of a dead screen.
+            var attempts = 0
+            while (true) {
+                val reason = client.start() // blocks; null = clean stop
+                if (reason == null) break   // stop() called (leaving the screen)
+                attempts += 1
+                if (attempts >= 20) {
+                    status = context.getString(R.string.vnc_failed, "127.0.0.1:5901", reason)
+                    gaveUp = true
+                    break
+                }
+                status = context.getString(R.string.vnc_retrying, attempts, reason)
+                delay(1500)
+            }
+        }
+        onDispose {
+            client.stop()
+            job.cancel()
+        }
     }
 
     Column(modifier = Modifier.fillMaxSize().background(Color.Black)) {
@@ -141,12 +166,23 @@ fun VncScreen(onExit: () -> Unit) {
                 )
             }
             if (status != null) {
-                Text(
-                    status!!,
-                    color = Color.White,
-                    style = MaterialTheme.typography.bodySmall,
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
                     modifier = Modifier.align(Alignment.Center).padding(16.dp),
-                )
+                ) {
+                    Text(status!!, color = Color.White, style = MaterialTheme.typography.bodySmall)
+                    if (gaveUp) {
+                        OutlinedButton(onClick = { retryKey++ }, modifier = Modifier.padding(top = 8.dp)) {
+                            Text(stringResource(R.string.vnc_retry))
+                        }
+                        Text(
+                            stringResource(R.string.vnc_failed_hint),
+                            color = Color.White,
+                            style = MaterialTheme.typography.bodySmall,
+                            modifier = Modifier.padding(top = 8.dp),
+                        )
+                    }
+                }
             }
         }
         Row(

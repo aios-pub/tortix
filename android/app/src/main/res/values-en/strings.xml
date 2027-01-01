@@ -64,6 +64,10 @@ settings put global settings_enable_monitor_phantom_procs false</string>
     <string name="shizuku_done">Done: the phantom-process limit is disabled</string>
     <string name="vnc_connecting">Connecting to the desktop…</string>
     <string name="vnc_disconnected">Disconnected — go back to settings and start again</string>
+    <string name="vnc_retrying">Desktop not ready yet, retrying (attempt %1$d): %2$s</string>
+    <string name="vnc_failed">Cannot connect to %1$s: %2$s</string>
+    <string name="vnc_retry">Retry</string>
+    <string name="vnc_failed_hint">Check: 1) the xvnc service in the log; 2) the Android 12+ phantom-process fix; 3) that the imported image includes a desktop (desktop or dev variant).</string>
     <string name="vnc_back">Back</string>
     <string name="vnc_keyboard">Keyboard</string>
     <string name="vnc_type_hint">Type to send to the desktop</string>

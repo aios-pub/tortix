@@ -64,6 +64,10 @@ settings put global settings_enable_monitor_phantom_procs false</string>
     <string name="shizuku_done">修复完成：幻影进程限制已关闭</string>
     <string name="vnc_connecting">正在连接桌面…</string>
     <string name="vnc_disconnected">连接已断开，返回设置重新启动即可</string>
+    <string name="vnc_retrying">桌面还没就绪，正在重试（第 %1$d 次）：%2$s</string>
+    <string name="vnc_failed">无法连接 %1$s：%2$s</string>
+    <string name="vnc_retry">重试</string>
+    <string name="vnc_failed_hint">请检查：①日志里 xvnc 服务是否正常；②Android 12+ 需先修复幻影进程限制；③导入的镜像需包含桌面（desktop 或 dev 变体）。</string>
     <string name="vnc_back">返回</string>
     <string name="vnc_keyboard">键盘</string>
     <string name="vnc_type_hint">输入发送到桌面</string>

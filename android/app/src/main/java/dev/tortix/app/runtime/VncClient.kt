@@ -35,10 +35,10 @@ class VncClient(private val host: String, private val port: Int) {
 
     var onServerInit: ((width: Int, height: Int, name: String) -> Unit)? = null
     var onFrame: ((Bitmap) -> Unit)? = null
-    var onClosed: ((String?) -> Unit)? = null
 
-    /** Blocks for the whole session; call from a worker thread. */
-    fun start() {
+    /** Blocks for the whole session; call from a worker thread. Returns null when
+     *  [stop] ended the session cleanly, otherwise the failure reason. */
+    fun start(): String? {
         running = true
         var reason: String? = null
         try {
@@ -131,11 +131,11 @@ class VncClient(private val host: String, private val port: Int) {
                 }
             }
         } catch (e: Exception) {
-            reason = e.message ?: e.toString()
+            if (running) reason = e.message ?: e.toString()
         } finally {
             runCatching { socket?.close() }
-            onClosed?.invoke(if (running) reason else null)
         }
+        return reason
     }
 
     var onClipboard: ((String) -> Unit)? = null

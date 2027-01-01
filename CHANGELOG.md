@@ -4,6 +4,17 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions are semver-ish (pre-1.0: breaking changes bump the minor version).
 
+## [0.1.8] - 2027-01-01
+
+### Fixed
+
+- The in-app viewer no longer dies on the first failed connect. Xvnc comes up
+  after the other web services, so the first connect could land before the
+  server listened (ECONNREFUSED) and the screen stayed dead forever. The viewer
+  now retries for ~40s, and on final failure shows a manual retry button plus
+  an actionable hint (check the xvnc service in the log, the Android 12+
+  phantom-process fix, or the image variant).
+
 ## [0.1.7] - 2027-01-01
 
 ### Fixed
