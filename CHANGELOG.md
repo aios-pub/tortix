@@ -48,6 +48,14 @@ First public build. Everything below is included in this release.
   `TORTIX_LOG`, release file `/etc/tortix-release`, image names `tortix-debian13-*.tar.zst`, and the Android
   application id `dev.tortix.app`.
 
+### Changed — license
+
+- Relicensed the project from Apache-2.0 to **GNU AGPL-3.0** (decision of the sole
+  copyright holder; applies from this commit onward). The already-published v0.1.0
+  tag and its artifacts remain Apache-2.0 as originally distributed. Practical
+  effect: anyone who modifies Tortix and offers it as a network service must make
+  the modified source available to that service's users.
+
 ### Fixed (found during on-emulator bring-up, Android 14, SELinux enforcing)
 
 - Android 11+ denies hard links to untrusted apps: installer copies instead of

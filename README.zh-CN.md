@@ -6,7 +6,7 @@
 开机进 Xfce 桌面，Android 尽量不可见 —— 把平板当成一台 Linux 设备用。
 桌面可以显示在设备屏幕上（Termux:X11），也可以开在 Linux 内部的 Xvnc 里、用任意浏览器远程打开（Web 桌面）。
 
-自研的开源项目（Apache-2.0）：proot 运行时、用户态 init、宿主 App、镜像构建流水线全部自研；
+自研的开源项目（AGPL-3.0）：proot 运行时、用户态 init、宿主 App、镜像构建流水线全部自研；
 第三方组件（Termux:X11、proot、Chromium 等）以独立进程或标准包形式使用，许可证见
 [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md)。
 
@@ -183,4 +183,4 @@ cargo add serde && cargo build       # crates.io 经 rsproxy-sparse
 
 ## 许可证
 
-自研代码以 [Apache-2.0](LICENSE) 发布（根目录 `LICENSE`）。随附与安装的第三方组件的许可证与源码获取方式见 [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md) 和 [`docs/TECH_STACK.md`](docs/TECH_STACK.md) 第 8 节：proot（GPL-2.0）以独立进程随 APK 分发并附源码获取方式；Termux:X11（GPL-3.0）为用户单独安装的独立应用，不链接；rootfs 内组件为 Debian 标准包，各自许可证随包分发。
+自研代码以 [GNU AGPL-3.0](LICENSE) 发布（根目录 `LICENSE`）。除常规 copyleft 条款外，AGPL 的网络服务条款意味着：任何人把修改后的 Tortix 作为网络服务提供时，也必须向服务用户开放修改后的源码。随附与安装的第三方组件的许可证与源码获取方式见 [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md) 和 [`docs/TECH_STACK.md`](docs/TECH_STACK.md) 第 8 节：proot（GPL-2.0）以独立进程随 APK 分发并附源码获取方式；Termux:X11（GPL-3.0）为用户单独安装的独立应用，不链接；rootfs 内组件为 Debian 标准包，各自许可证随包分发。

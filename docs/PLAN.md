@@ -21,7 +21,7 @@
   - **App 模式**：任意 Android 9+ 机型，侧载 APK 即用；
   - **OS 模式**（远期）：定制 Android 底包 + 平台签名 + 预装，特权放开后可切换到
     namespace 容器获得接近原生的性能。
-- **开源友好**：自研代码 Apache-2.0；随附的第三方组件以独立进程 / 独立包形式分发，
+- **开源友好**：自研代码 AGPL-3.0（把改版当网络服务提供也必须开放修改后的源码）；随附的第三方组件以独立进程 / 独立包形式分发，
   许可证边界清晰（见 [TECH_STACK.md](TECH_STACK.md) 第 8 节与 `THIRD-PARTY-NOTICES.md`）。
 
 ## 2. 总体架构
@@ -121,7 +121,7 @@ tortix/
 
 ## 7. 许可证与合规要点
 
-- 自研代码：Apache-2.0（见根目录 `LICENSE`）。
+- 自研代码：AGPL-3.0（见根目录 `LICENSE`）。
 - 随附第三方组件各自的许可证与源码获取方式见 `THIRD-PARTY-NOTICES.md`；其中
   proot（GPLv2）以独立进程随 APK 分发，需随附源码获取方式。
 - 基于 Debian 的 rootfs 原样分发没有额外义务；深度改版再发行时注意 Debian 商标政策。

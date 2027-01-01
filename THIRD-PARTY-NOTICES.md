@@ -1,6 +1,6 @@
 # Third-party notices
 
-This project's own code is licensed under the Apache License 2.0 (see `LICENSE`).
+This project's own code is licensed under the **GNU Affero General Public License v3.0 (AGPL-3.0)** — see `LICENSE`. In addition to the usual copyleft terms, this means that anyone who modifies Tortix and offers it as a network service must make the modified source available to that service's users.
 It builds on and ships with the following third-party components. Each is used
 in its original, unmodified form (or with clearly marked patches) and remains
 under its own license.
@@ -39,7 +39,7 @@ licenses:
 
 `deb`-packaged first-party component:
 
-- tortix-init (Apache-2.0) — source in `linux-userland/tortix-init/`, packaged
+- tortix-init (AGPL-3.0) — source in `linux-userland/tortix-init/`, packaged
   by `linux-userland/tortix-init/build.sh`.
 
 ## Used as separate companion apps / external tools (not shipped here)

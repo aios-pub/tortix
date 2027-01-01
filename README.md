@@ -8,7 +8,7 @@ tablet in your bag into a Linux machine.
 The desktop can be shown on the device screen (Termux:X11) or served from an Xvnc inside Linux and
 operated from any browser (the web desktop).
 
-An original open-source project (Apache-2.0): the proot runtime, the userland init, the host app
+An original open-source project (AGPL-3.0): the proot runtime, the userland init, the host app
 and the image build pipeline are all home-grown. Third-party components (Termux:X11, proot,
 Chromium, …) are used as separate processes or standard packages — see
 [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md) for licenses.
@@ -285,7 +285,7 @@ rsproxy in 6 seconds total, and binaries land in `/usr/local/cargo/target/debug/
 
 ## License
 
-This project's own code is released under [Apache-2.0](LICENSE) (see `LICENSE` in the root).
+This project's own code is released under [GNU AGPL-3.0](LICENSE) (see `LICENSE` in the root). Beyond the usual copyleft terms, AGPL's network-service clause means that anyone who modifies Tortix and offers it as a network service must also make the modified source available to that service's users.
 Licenses and source-availability for bundled and installed third-party components are described in
 [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md) and section 8 of
 [`docs/TECH_STACK.md`](docs/TECH_STACK.md): proot (GPL-2.0) ships as a standalone process inside

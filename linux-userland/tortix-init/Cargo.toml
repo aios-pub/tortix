@@ -3,7 +3,7 @@ name = "tortix-init"
 version = "0.1.0"
 edition = "2021"
 description = "Userland init and service manager for tortix (Android + Linux fusion)"
-license = "Apache-2.0"
+license = "AGPL-3.0"
 
 [dependencies]
 libc = "0.2"
