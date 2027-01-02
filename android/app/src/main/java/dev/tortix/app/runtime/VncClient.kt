@@ -85,26 +85,32 @@ class VncClient(private val port: Int) {
             fbW = w
             fbH = h
             synchronized(frameLock) {
-                framebuffer = Bitmap.createBitmap(w, h, Bitmap.Config.RGB_565)
-                frameBuf = ByteBuffer.allocateDirect(w * h * 2).order(ByteOrder.LITTLE_ENDIAN)
+                framebuffer = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888).apply {
+                    // Raw updates carry no alpha (the unused byte stays 0); treat
+                    // the bitmap as opaque or every pixel renders transparent.
+                    setHasAlpha(false)
+                }
+                frameBuf = ByteBuffer.allocateDirect(w * h * 4).order(ByteOrder.LITTLE_ENDIAN)
             }
             onServerInit?.invoke(w, h, String(nameBytes, Charsets.ISO_8859_1))
 
-            // 5. Our pixel format: RGB565 little-endian.
+            // 5. Our pixel format: 32bpp depth-24 (TigerVNC rejects 16bpp with
+            // "Invalid pixel format"). Shifts are chosen so a little-endian pixel's
+            // bytes land as [R,G,B,0] - exactly Android's ARGB_8888 row layout.
             synchronized(sendLock) {
                 val pf = ByteBuffer.allocate(20).order(ByteOrder.BIG_ENDIAN)
                 pf.put(0.toByte()) // SetPixelFormat
                 pf.put(ByteArray(3))
-                pf.put(16.toByte()) // bits-per-pixel
-                pf.put(16.toByte()) // depth
+                pf.put(32.toByte()) // bits-per-pixel
+                pf.put(24.toByte()) // depth
                 pf.put(0.toByte()) // little-endian
                 pf.put(1.toByte()) // true colour
-                pf.putShort(31) // red max
-                pf.putShort(63) // green max
-                pf.putShort(31) // blue max
-                pf.putShort(11) // red shift
-                pf.putShort(5) // green shift
-                pf.putShort(0) // blue shift
+                pf.putShort(255) // red max
+                pf.putShort(255) // green max
+                pf.putShort(255) // blue max
+                pf.putShort(0) // red shift
+                pf.putShort(8) // green shift
+                pf.putShort(16) // blue shift
                 // 20 bytes total: 4-byte message header + the 16-byte pixel format
                 // (no trailing padding - the old extra 3 bytes overflowed the buffer
                 // and desynced the protocol on every connect).
@@ -244,17 +250,17 @@ class VncClient(private val port: Int) {
             val h = din!!.readUnsignedShort()
             val encoding = din!!.readInt()
             if (encoding != 0) throw IOException("unsupported encoding $encoding")
-            val rowBytes = w * 2
+            val rowBytes = w * 4
             val rect = ByteBuffer.allocate(rowBytes * h)
             din!!.readFully(rect.array(), 0, rowBytes * h)
             val fb = frameBuf!!
             synchronized(frameLock) {
                 if (w == fbW) {
-                    fb.position(2 * (y * fbW + x))
+                    fb.position(4 * (y * fbW + x))
                     fb.put(rect.array(), 0, rowBytes * h)
                 } else {
                     for (r in 0 until h) {
-                        fb.position(2 * ((y + r) * fbW + x))
+                        fb.position(4 * ((y + r) * fbW + x))
                         fb.put(rect.array(), r * rowBytes, rowBytes)
                     }
                 }

@@ -4,6 +4,16 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions are semver-ish (pre-1.0: breaking changes bump the minor version).
 
+## [0.1.19] - 2027-01-02
+
+### Fixed
+
+- **The server rejected the viewer's pixel format** ("Invalid pixel format" in
+  the xvnc log, EOF in the app): TigerVNC only accepts depth-24 formats, and the
+  viewer asked for 16bpp RGB565. The viewer now requests 32bpp/depth-24 with
+  shifts that land the raw bytes exactly in Android's ARGB_8888 row layout
+  (alpha zero, bitmap marked opaque), so updates copy straight into the bitmap.
+
 ## [0.1.18] - 2027-01-02
 
 ### Fixed
