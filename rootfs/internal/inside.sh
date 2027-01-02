@@ -103,10 +103,18 @@ if [[ "$VARIANT" == dev ]]; then
   # (it thinks it is being run through sudo); passwd already points at /home/tortix.
   export HOME=/home/tortix
   # Mirror fallback chain: the requested mirror first, then rsproxy, then official.
+  # The bootstrap script URL differs per mirror: static.rust-lang.org has NO
+  # /rustup-init.sh (its official entry point is https://sh.rustup.rs) - hitting
+  # that path 404s deterministically and used to break every dev-image build on
+  # CI when the official mirror was requested.
   curl_ok=0
   for m in "$RUSTUP_FETCH_MIRROR" "https://rsproxy.cn" "https://static.rust-lang.org"; do
     echo "   trying rustup mirror: $m"
-    if curl --retry 2 --connect-timeout 25 --proto '=https' --tlsv1.2 -sSf "$m/rustup-init.sh" -o /tmp/rustup-init.sh; then
+    case "$m" in
+      *static.rust-lang.org*) script="https://sh.rustup.rs" ;;
+      *) script="$m/rustup-init.sh" ;;
+    esac
+    if curl --retry 2 --connect-timeout 25 --proto '=https' --tlsv1.2 -sSf "$script" -o /tmp/rustup-init.sh; then
       curl_ok=1
       export RUSTUP_DIST_SERVER="$m"
       export RUSTUP_UPDATE_ROOT="$m/rustup"

@@ -140,6 +140,12 @@ workflow env (RUSTUP_FETCH_MIRROR=...)
   `pluginManagement` 和 `dependencyResolutionManagement` 中把
   `https://maven-central.storage-download.googleapis.com/maven2/` 放在首位
   （与 dl.google.com 同网络，GitHub runner 直连可靠）。
+- **static.rust-lang.org 没有 `/rustup-init.sh`（永久 404，官方入口是
+  `https://sh.rustup.rs`）**，而 rsproxy.cn 有这个路径。镜像回退链按镜像选
+  bootstrap URL，否则 CI 上 dev 镜像（唯一装 Rust 的变体）永远 404 官方源、
+  只能赌 rsproxy 从 runner 可达（2027-01-02 实测：连续 3 次 dev 构建失败，
+  base/desktop 因不装 Rust 全部成功；表现为 `curl: (22) 404` 后
+  "all rustup mirrors failed"）。
 
 ## Shell / 脚本转义
 

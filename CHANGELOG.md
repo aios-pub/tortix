@@ -4,6 +4,17 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions are semver-ish (pre-1.0: breaking changes bump the minor version).
 
+## [0.1.18] - 2027-01-02
+
+### Fixed
+
+- **dev-image builds no longer depend on rsproxy.cn reachability.** The dev
+  variant is the only one installing Rust, and its bootstrap URL was wrong for
+  the official mirror: `static.rust-lang.org/rustup-init.sh` is a permanent 404
+  (the official entry point is `sh.rustup.rs`), so CI builds only succeeded
+  when the China-mirror fallback happened to be reachable. The mirror chain now
+  uses the correct bootstrap URL per mirror.
+
 ## [0.1.17] - 2027-01-02
 
 ### Fixed
