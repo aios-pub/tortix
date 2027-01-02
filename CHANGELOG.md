@@ -4,6 +4,17 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions are semver-ish (pre-1.0: breaking changes bump the minor version).
 
+## [0.1.17] - 2027-01-02
+
+### Fixed
+
+- **Web client: rotating on the user's first tap felt like broken touch** — the
+  auto-landscape feature entered fullscreen and turned the page 90° under the
+  finger, so that tap landed somewhere else. The first tap is no longer
+  hijacked; the ↻ button pulses instead, and tapping it (deliberately) locks
+  landscape. Unfinished gestures are also dropped when the viewport rotates,
+  so releases never click a rotated spot.
+
 ## [0.1.16] - 2027-01-02
 
 ### Fixed
