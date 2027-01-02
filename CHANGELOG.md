@@ -4,6 +4,16 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions are semver-ish (pre-1.0: breaking changes bump the minor version).
 
+## [0.1.16] - 2027-01-02
+
+### Fixed
+
+- **The viewer crashed right after connecting** with BufferOverflowException:
+  the SetPixelFormat message carried 3 extra bytes (23 instead of 20), which
+  overflowed the message buffer and desynced the RFB protocol. Field logs
+  showed the handshake completing and the app closing — the last blocker
+  before the desktop renders in-app.
+
 ## [0.1.15] - 2027-01-02
 
 ### Fixed

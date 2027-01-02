@@ -105,7 +105,9 @@ class VncClient(private val port: Int) {
                 pf.putShort(11) // red shift
                 pf.putShort(5) // green shift
                 pf.putShort(0) // blue shift
-                pf.put(ByteArray(3))
+                // 20 bytes total: 4-byte message header + the 16-byte pixel format
+                // (no trailing padding - the old extra 3 bytes overflowed the buffer
+                // and desynced the protocol on every connect).
                 dout!!.write(pf.array())
                 // 6. Encodings: raw only (loopback).
                 dout!!.writeByte(2)
