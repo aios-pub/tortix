@@ -69,7 +69,8 @@ settings put global settings_enable_monitor_phantom_procs false</string>
     <string name="vnc_retry">重试</string>
     <string name="vnc_failed_hint">请点击"重试"；反复失败时参考下方自动诊断。</string>
     <string name="diag_has_xvnc">✓ 镜像包含 Xvnc</string>
-    <string name="diag_no_xvnc">✗ 镜像里没有 /usr/bin/Xvnc：当前镜像不含桌面组件（base 变体）。请导入 desktop 或 dev 变体镜像。</string>
+    <string name="diag_xvnc_via_log">✓ Xvnc 已随镜像运行（服务日志存在；二进制以链接形式存在，文件探测不命中属正常）</string>
+    <string name="diag_no_xvnc">✗ 镜像里没有 Xvnc 也没有服务日志：当前镜像不含桌面组件（base 变体）。请导入 desktop 或 dev 变体镜像。</string>
     <string name="diag_log_tail">xvnc 服务日志（最后几行）：</string>
     <string name="diag_no_log">✗ 没有 xvnc 服务日志——xvnc 服务尚未启动（查看主界面"日志"卡片）。Android 12+ 设备请保持 Tortix 前台运行，避免系统查杀后台进程。</string>
     <string name="vnc_back">返回</string>

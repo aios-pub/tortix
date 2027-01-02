@@ -72,12 +72,16 @@ class TortixViewModel(app: Application) : AndroidViewModel(app) {
     fun vncDiagnostics(): String {
         val app = getApplication<Application>()
         val out = StringBuilder()
-        if (File(runtime.dirs.rootfs, "usr/bin/Xvnc").exists()) {
-            out.append(app.getString(R.string.diag_has_xvnc)).append('\n')
-        } else {
-            out.append(app.getString(R.string.diag_no_xvnc)).append('\n')
-        }
+        val xvncBin = File(runtime.dirs.rootfs, "usr/bin/Xvnc")
         val xvncLog = File(runtime.dirs.rootfs, "var/log/tortix/xvnc.log")
+        // A missing binary alone is no proof: Debian can ship Xvnc behind links
+        // that survive the extraction in another form, and a service log proves
+        // it ran regardless. Only claim "no desktop components" when both fail.
+        when {
+            xvncBin.exists() -> out.append(app.getString(R.string.diag_has_xvnc)).append('\n')
+            xvncLog.exists() -> out.append(app.getString(R.string.diag_xvnc_via_log)).append('\n')
+            else -> out.append(app.getString(R.string.diag_no_xvnc)).append('\n')
+        }
         if (xvncLog.exists()) {
             out.append(app.getString(R.string.diag_log_tail)).append('\n')
             out.append(xvncLog.readLines().takeLast(8).joinToString("\n"))

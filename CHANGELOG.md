@@ -4,6 +4,19 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions are semver-ish (pre-1.0: breaking changes bump the minor version).
 
+## [0.1.14] - 2027-01-02
+
+### Fixed
+
+- **The viewer no longer gives up during a cold boot.** A refused connect fails
+  instantly, so the old 20-attempt cap ran out in ~30 seconds — before Xvnc
+  finished booting (proot + dbus + desktop can take a minute). The retry window
+  is now ~15 minutes; on-device logs confirmed Xvnc was listening all along
+  while the viewer had already stopped trying.
+- The "image contains no Xvnc" diagnostics false alarm: Debian ships Xvnc
+  behind links the plain file probe misses; the base-variant warning now only
+  appears when there is neither a binary nor a service log.
+
 ## [0.1.13] - 2027-01-02
 
 ### Fixed

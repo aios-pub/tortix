@@ -69,7 +69,8 @@ settings put global settings_enable_monitor_phantom_procs false</string>
     <string name="vnc_retry">Retry</string>
     <string name="vnc_failed_hint">Tap "Retry"; if it keeps failing, see the automatic diagnostics below.</string>
     <string name="diag_has_xvnc">✓ The image contains Xvnc</string>
-    <string name="diag_no_xvnc">✗ The image has no /usr/bin/Xvnc: it was built without desktop components (base variant). Import a desktop or dev variant image.</string>
+    <string name="diag_xvnc_via_log">✓ Xvnc runs from this image (service log exists; the binary is shipped behind links, so the plain file probe misses it)</string>
+    <string name="diag_no_xvnc">✗ No Xvnc and no service log in the image: it was built without desktop components (base variant). Import a desktop or dev variant image.</string>
     <string name="diag_log_tail">xvnc service log (last lines):</string>
     <string name="diag_no_log">✗ No xvnc service log — the xvnc service never started (see the Log card on the main screen). On Android 12+ devices keep Tortix in the foreground so the system does not kill its background processes.</string>
     <string name="vnc_back">Back</string>
