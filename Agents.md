@@ -9,6 +9,7 @@
 - [proot（Termux 分支）](#proot-termux-分支)
 - [D-Bus / 桌面会话](#dbus--桌面会话)
 - [Android LocalSocket](#android-localsocket)
+- [RFB / VNC 客户端（App 内显示）](#rfb--vnc-客户端app-内显示)
 - [幻影进程限制](#幻影进程限制)
 - [CI/CD（GitHub Actions arm64）](#cicd-github-actions-arm64)
 - [镜像 / 网络可靠性](#镜像--网络可靠性)
@@ -64,6 +65,62 @@
   里的 Unix socket。strace 可看到 `sun_path=@"/path"`（@前缀 = 抽象）。
 - **`setSoTimeout()` 必须在 `connect()` 之后调用**。connect 之前 socket fd 还不存在，
   调用会抛 "socket not created"。
+
+## RFB / VNC 客户端（App 内显示）
+
+- **SetPixelFormat 的 red/green/blue shift 各 1 字节 + 3 字节填充**（RFC 6143 §7.5.1；
+  TigerVNC `common/rfb/PixelFormat.cxx` 的 `read()` 用 `readU8` 读三个 shift 后
+  `skip(3)`）。写成 2 字节 short 会让服务端解出重叠的通道，`isSane()` 判定失败并以
+  "Invalid pixel format" 断连——0.1.4 到 0.1.19 每个版本的 App 内显示都因此失败，
+  中间还误判成"TigerVNC 不接受 16bpp"。**协议字段宽度必须对着服务端源码逐字核对**，
+  不要凭记忆，更不要在没有真实服务端验证的情况下连发版本。
+- **RFB 是请求驱动**：服务端每个 FramebufferUpdateRequest 只回一帧，客户端处理完一帧
+  必须立刻发下一个 incremental 请求，否则首帧之后画面冻结。
+- **Compose 不会因为 Bitmap 像素变化而重绘**：同一个 Bitmap 实例反复赋给 state 不会触发
+  重组/重绘。用帧计数器 state 在 draw 阶段（`Canvas {}` 里）读取，只失效 draw。
+- **回环 socket 用 `Socket(Proxy.NO_PROXY)`**：默认 `new Socket()` 走代理感知实现，在
+  有系统代理/隧道（utun）的 Mac 上连 ::1 会"假成功"——connect 立刻返回、本地地址显示
+  127.0.0.1、服务端根本没收到、随后读到 EOF。Python 原生 socket 同一端口一切正常。
+- **ServerCutText 是服务端→客户端的消息类型 3**；6 是反方向的 ClientCutText。
+- **协议层放纯 JVM 类（`RfbClient`），Android 侧只做 Bitmap 渲染（`VncClient`）**，
+  这样 `RfbClientTest` 能用脚本化假服务端跑完整握手、更新循环和异常路径。测试里逐字
+  移植了 TigerVNC 的 `PixelFormat::read()` + `isSane()`，直接校验线上字节。
+- **Compose 的 `pointerInput` 协程跑在主线程**：在里面直接 `socket.write()` 会抛
+  `NetworkOnMainThreadException`，被 `runCatching` 吞掉后表现为"画面正常但触摸/键盘
+  全部无效"（0.1.4–0.1.19 都是如此）。输入必须进队列（`LinkedBlockingQueue`），由后台
+  发送线程写 socket；读线程自己的 FramebufferUpdateRequest 可以直接写。
+- **Xvnc geometry 别用 `displayMetrics`**：它不含系统栏和摄像头开孔（Android 14 平板
+  模拟器上差 120px）。API 30+ 用 `WindowManager.maximumWindowMetrics` 的 bounds 并扣掉
+  `displayCutout`，再扣掉查看器底栏（`VncClient.BAR_HEIGHT_DP`），桌面才能 1:1。
+- **软键盘弹出时不要缩小桌面**：`imePadding()` 加在整个布局上会把桌面压成一小块。
+  底栏用 `Modifier.align(BottomCenter).imePadding()` 上浮到键盘上方，桌面保持原尺寸。
+- **模拟器上测触摸**：注入 `input tap` 前必须确认目标 App 在前台
+  （`dumpsys window | grep mCurrentFocus`）——同一台模拟器上用户自己的 App 会抢前台，
+  点击会落到别的 App 上，看起来像"事件被丢弃"。需要不受干扰的验证时，另起一个无窗口
+  实例：`emulator -avd alinux -port 5558 -no-window`。截图原始像素坐标 = `input` 坐标，
+  但 Read 工具展示的图片被缩放了（宽 2000），换算系数 = 原宽 / 2000。
+- **Compose 里没有任何节点持焦点时，第一个按键会让第一个可聚焦控件获得焦点**。
+  查看器里这就是"返回"按钮：外接键盘按回车 = 点了返回，直接退出桌面。键盘焦点必须
+  明确交给桌面画布（`focusRequester` + `focusable()`，触摸时 `requestFocus()`），底栏
+  按钮用 `focusProperties { canFocus = false }` 排除。物理键盘转发在 Compose 1.7.6 里
+  `KeyEvent.nativeKeyEvent` 是成员属性（不是扩展函数）。
+- **Xvnc 不会自己重复按住的键**：客户端必须把系统的重复 KeyDown（`repeatCount > 0`）
+  也作为按键事件发过去，否则长按只出一个字符。
+- **软键盘输入框不能"每敲一个字就清空"**：输入法的退格键没有东西可删，事件根本不会
+  产生；组词中的输入法也会被重置而重复提交字母。要保留文本、按差值转发（删除 →
+  Backspace，新增 → 字符），回车时清空。
+- **Gboard 不理会 `TYPE_TEXT_FLAG_NO_SUGGESTIONS`**（仍给建议，提交时把 `la` 纠正成
+  `ls`）；而且 Compose 1.7.6 只有在**非 `singleLine`** 的输入框上才会带这个标志。
+  密码类输入框（`KeyboardType.Password`，`BasicTextField` 不遮盖文字）输入法才会放
+  过；同时把视图设为 `IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS`，否则系统会
+  弹"保存密码"。验证输入法到底收到了什么：`logcat | grep onStartInput(EditorInfo`。
+- **模拟器上 `input tap` 点 Gboard 按键前先截图核对坐标**：建议条/密码模式会让键盘
+  布局上下移动，凭记忆的坐标会点到别的键，看起来像"输入法乱改字母"。
+- **横屏/沉浸式必须配 `android:configChanges`**（orientation|screenSize|screenLayout|
+  smallestScreenSize|keyboardHidden），否则每次旋转都重建 Activity、重连 viewer。
+- **模拟器端到端**：SDK 在 `~/Android/Sdk`，AVD `spike35`（Android 15，1080x2400@420，
+  adb 可 root）。本地 `dist/alinux-*.tar.zst` 是改名前的镜像（里面是 `alinux-init`），
+  App 会拒绝导入，要用发布版 `tortix-*.tar.zst`。
 
 ## 幻影进程限制
 

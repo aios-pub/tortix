@@ -9,6 +9,8 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -126,17 +128,23 @@ fun MainScreen(vm: TortixViewModel = viewModel(), autoStart: Boolean = false, im
         if (installState is InstallState.Done) vm.start()
     }
 
+    // The in-app desktop takes the whole window (landscape, no system bars);
+    // the top bar returns together with the settings.
+    val viewerOpen = showViewer && sessionMode == AppSettings.MODE_APP
+
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.app_name), fontWeight = FontWeight.SemiBold) },
-                actions = {
-                    TextButton(onClick = { showLogs = !showLogs }) { Text(stringResource(R.string.logs_title)) }
-                },
-            )
+            if (!viewerOpen) {
+                TopAppBar(
+                    title = { Text(stringResource(R.string.app_name), fontWeight = FontWeight.SemiBold) },
+                    actions = {
+                        TextButton(onClick = { showLogs = !showLogs }) { Text(stringResource(R.string.logs_title)) }
+                    },
+                )
+            }
         },
     ) { padding ->
-        if (showViewer && sessionMode == AppSettings.MODE_APP) {
+        if (viewerOpen) {
             // Fullscreen in-app desktop; the viewer's back button returns here
             // without stopping Linux, so the Web address below stays copyable.
             VncScreen(onExit = { showViewer = false }, diagnose = vm::vncDiagnostics)
@@ -343,6 +351,7 @@ private fun InstallCard(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun SettingsCard(
     vm: TortixViewModel,
@@ -363,7 +372,9 @@ private fun SettingsCard(
                 modifier = Modifier.padding(vertical = 8.dp),
             )
             Text(stringResource(R.string.session_mode_title), style = MaterialTheme.typography.titleSmall)
-            Row(
+            // Whole chips wrap to a new line when they don't fit; never a label
+            // mid-word ("Services\nonly") and never a truncated one.
+            FlowRow(
                 modifier = Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 4.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
@@ -374,7 +385,7 @@ private fun SettingsCard(
                             onSessionMode(mode)
                             vm.setSessionMode(mode)
                         },
-                        label = { Text(stringResource(label)) },
+                        label = { Text(stringResource(label), maxLines = 1, softWrap = false) },
                     )
                 }
             }

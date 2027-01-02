@@ -3,6 +3,8 @@ package dev.tortix.app.runtime
 import android.app.Application
 import android.net.ConnectivityManager
 import android.os.Build
+import android.view.WindowManager
+import androidx.core.view.WindowInsetsCompat
 import dev.tortix.app.install.RootfsInstaller
 import dev.tortix.app.util.Fs
 import dev.tortix.app.util.Logger
@@ -14,6 +16,7 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import java.io.ByteArrayOutputStream
 import java.io.File
+import kotlin.math.roundToInt
 import java.util.Locale
 import java.util.TimeZone
 import java.util.concurrent.TimeUnit
@@ -240,11 +243,40 @@ class TortixRuntime private constructor(private val app: Application) {
         }
 
         // In-app viewer / web desktop: match the Xvnc geometry to this device's
-        // screen (landscape) so the desktop maps 1:1 onto the panel.
-        if (cfg.session == Settings.MODE_APP || cfg.session == Settings.MODE_WEB) {
+        // screen (landscape) so the desktop maps 1:1 onto the panel. The viewer
+        // keeps a bar below the desktop (the browser page doesn't): leave it out,
+        // or the desktop is scaled down and letterboxed left and right.
+        if (cfg.session == Settings.MODE_WEB) {
             val m = app.resources.displayMetrics
-            val w = maxOf(m.widthPixels, m.heightPixels)
-            val h = minOf(m.widthPixels, m.heightPixels)
+            var w = maxOf(m.widthPixels, m.heightPixels)
+            var h = minOf(m.widthPixels, m.heightPixels)
+            // displayMetrics leaves out the system bars and the camera cutout, which
+            // the viewer does get (landscape, bars hidden, cutout kept clear): use
+            // the real display bounds where the platform has them.
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                val metrics = app.getSystemService(WindowManager::class.java)?.maximumWindowMetrics
+                val cutout = metrics?.windowInsets?.getInsets(WindowInsetsCompat.Type.displayCutout())
+                if (metrics != null && cutout != null) {
+                    val bounds = metrics.bounds
+                    w = maxOf(bounds.width(), bounds.height())
+                    h = minOf(bounds.width(), bounds.height())
+                    // A cutout on the top edge in portrait ends up on the left or
+                    // right once locked to landscape, and vice versa.
+                    if (bounds.height() > bounds.width()) {
+                        w -= cutout.top + cutout.bottom
+                        h -= cutout.left + cutout.right
+                    } else {
+                        w -= cutout.left + cutout.right
+                        h -= cutout.top + cutout.bottom
+                    }
+                }
+            }
+            val bar = if (settings.sessionMode == Settings.MODE_APP) {
+                (VncClient.BAR_HEIGHT_DP * m.density).roundToInt()
+            } else {
+                0
+            }
+            h -= bar
             val conf = File(dirs.rootfs, "etc/tortix/tortix.conf")
             if (conf.isFile) {
                 val lines = conf.readText().split("\n").toMutableList()

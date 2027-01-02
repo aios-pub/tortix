@@ -4,6 +4,83 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions are semver-ish (pre-1.0: breaking changes bump the minor version).
 
+## [0.1.20] - 2027-01-02
+
+### Fixed
+
+- **"App 内显示" finally renders the desktop.** Every release since 0.1.4 sent
+  the same malformed SetPixelFormat message: the red/green/blue shift fields are
+  one byte each followed by 3 padding bytes (RFC 6143 §7.5.1; TigerVNC reads
+  them with `readU8`), but the client wrote them as 2-byte shorts. The server
+  decoded overlapping colour channels and dropped every connection with
+  "Invalid pixel format" — the EOF the app then showed. The 0.1.19 diagnosis
+  ("TigerVNC rejects 16bpp") was wrong; the field width was the bug all along.
+- **The picture keeps updating.** Two defects hiding behind the connect failure
+  would have frozen the desktop after its first frame: the client never sent the
+  follow-up FramebufferUpdateRequest (RFB answers one update per request), and
+  the viewer handed Compose the same Bitmap instance every frame, so nothing
+  invalidated the draw.
+- **Touch and keyboard input reach the desktop.** Pointer and key events were
+  written to the socket from the main thread — where Android forbids network
+  I/O — and the resulting NetworkOnMainThreadException was swallowed, so every
+  tap, drag and keystroke had been silently dropped since the viewer's first
+  release. Input is now queued and sent from a background thread.
+- Touch fixes in the viewer: a long press with a perfectly still finger now
+  registers (it needed pointer motion before), the right button is released when
+  the finger lifts, a plain tap is a click, and two-finger scrolling follows the
+  natural direction (the content moves with the fingers).
+- Clipboard changes on the Linux side no longer end the session: ServerCutText
+  is message type 3 (6 is the client-to-server direction).
+- Loopback connections use `Proxy.NO_PROXY`: the default `Socket()` is
+  proxy-aware, and with a system proxy or tunnel present a connect to ::1 can
+  "succeed" without the server ever seeing it.
+- The viewer's own buttons (返回 / 键盘 / 重试) were dark text on the dark bar —
+  unreadable black boxes; they use explicit light colours now.
+- **The soft keyboard's backspace key never did anything.** The keyboard field
+  was emptied after every keystroke, so the key had nothing to delete and no
+  event was ever sent. The field now keeps what was typed and forwards the
+  difference (deletions become Backspace, new text becomes characters).
+- The keyboard's Enter key (✓) is a Return on the desktop; before it only
+  closed the keyboard or did nothing.
+- **Gboard no longer rewrites what you type.** Despite the no-suggestions flag
+  it "corrected" commands on commit (`la` became `ls`); the field now uses the
+  password input type — unmasked, with autofill off — which keyboards leave
+  alone.
+- Pressing Enter on a hardware keyboard with nothing focused **exited the
+  viewer**: Compose focused the first button ("返回") on the first key press and
+  Enter clicked it. Keyboard focus belongs to the desktop now.
+- The "retrying" notice no longer stays burned over the desktop once connected.
+- The system back gesture/button returns to the settings instead of leaving
+  the app.
+
+### Changed
+
+- The in-app desktop renders **in landscape with the system bars hidden** (swipe
+  to peek) — a 16:10 desktop in a portrait phone was a letterboxed strip — and
+  the previous orientation is restored on exit. The activity handles rotation
+  itself, so turning the phone no longer recreates it and reconnects the viewer.
+- The desktop is sized to "display minus the viewer bar", so it lands pixel for
+  pixel in the area above it instead of being scaled down and letterboxed.
+- The viewer's bottom bar is always exactly that tall — with the keyboard row
+  too (its field is a compact pill instead of a 56dp Material field) — and
+  floats above the soft keyboard; the desktop keeps its full size while typing.
+  The display-mode chips on the main screen no longer wrap long English labels
+  ("Services only").
+
+### Added
+
+- The RFB protocol now lives in a pure-JVM `RfbClient` covered by a
+  scripted-server unit test that decodes the client's bytes exactly like
+  TigerVNC (`PixelFormat::read` + `isSane`, ported verbatim) and runs the full
+  handshake, the update loop and the failure paths — the test every earlier
+  release was missing.
+- **Hardware and Bluetooth keyboards type into the desktop.** Tap the desktop
+  once and every key goes to X as a key event: letters and symbols by character
+  (no matching keyboard layout needed), Shift/Ctrl/Alt/Super from the key
+  events' meta state (Ctrl+C interrupts, Tab completes, Shift+click extends a
+  selection), arrows, Home/End/Page keys, F1–F12, Delete, Insert, and key
+  repeats. The mapping is a small table with its own unit test.
+
 ## [0.1.19] - 2027-01-02
 
 ### Fixed
