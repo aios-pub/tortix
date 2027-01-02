@@ -62,7 +62,7 @@ fun VncScreen(onExit: () -> Unit, diagnose: () -> String = { "" }) {
     var imeText by remember { mutableStateOf("") }
     var retryKey by remember { mutableStateOf(0) }
     val scope = rememberCoroutineScope()
-    val client = remember { VncClient("127.0.0.1", 5901) }
+    val client = remember { VncClient(5901) }
 
     fun sendText(t: String) {
         for (c in t) {
@@ -91,7 +91,7 @@ fun VncScreen(onExit: () -> Unit, diagnose: () -> String = { "" }) {
                 if (reason == null) break   // stop() called (leaving the screen)
                 attempts += 1
                 status = if (attempts >= 200) {
-                    context.getString(R.string.vnc_failed, "127.0.0.1:5901", reason)
+                    context.getString(R.string.vnc_failed, "127.0.0.1/::1:5901", reason)
                 } else {
                     context.getString(R.string.vnc_retrying, attempts, reason)
                 }

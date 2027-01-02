@@ -4,6 +4,16 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions are semver-ish (pre-1.0: breaking changes bump the minor version).
 
+## [0.1.15] - 2027-01-02
+
+### Fixed
+
+- **The in-app viewer now reaches Xvnc on IPv6 loopback too.** On this device
+  TigerVNC's `-localhost` bound ::1 only, so every IPv4 connect to
+  127.0.0.1:5901 was refused while the browser (via websockify on IPv4) worked
+  fine — the exact split seen in the field. The client tries 127.0.0.1 and ::1
+  in turn and remembers the working one.
+
 ## [0.1.14] - 2027-01-02
 
 ### Fixed

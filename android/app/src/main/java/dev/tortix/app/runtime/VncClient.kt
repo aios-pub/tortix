@@ -19,8 +19,15 @@ import kotlin.concurrent.thread
  * (localhost :1, SecurityTypes None) and requests raw encoding — fine over
  * loopback, and the pixel layout (RGB565 little-endian) maps directly onto an
  * Android RGB_565 Bitmap buffer, so updates are a straight memory copy.
+ *
+ * Xvnc's `-localhost` binds whichever loopback family it resolves first — on
+ * some devices that is ::1, not 127.0.0.1 — so both are tried in turn and the
+ * working one is remembered for reconnects.
  */
-class VncClient(private val host: String, private val port: Int) {
+class VncClient(private val port: Int) {
+
+    private val hosts = listOf("127.0.0.1", "::1")
+    private var preferredHost: String? = null
 
     @Volatile private var socket: Socket? = null
     @Volatile private var running = false
@@ -42,12 +49,7 @@ class VncClient(private val host: String, private val port: Int) {
         running = true
         var reason: String? = null
         try {
-            socket = Socket().apply {
-                tcpNoDelay = true
-                // Loopback: a healthy connect returns in milliseconds; 3s is ample
-                // and keeps the retry cycle fast on the failure path.
-                connect(InetSocketAddress(host, port), 3000)
-            }
+            connectLoopback()
             din = DataInputStream(BufferedInputStream(socket!!.getInputStream(), 65536))
             dout = DataOutputStream(BufferedOutputStream(socket!!.getOutputStream(), 65536))
 
@@ -138,6 +140,29 @@ class VncClient(private val host: String, private val port: Int) {
             runCatching { socket?.close() }
         }
         return reason
+    }
+
+    /** Opens the session socket against the remembered host first, then every
+     *  other loopback family; throws the last failure when none accepts. */
+    private fun connectLoopback() {
+        val candidates = listOfNotNull(preferredHost) + hosts.filter { it != preferredHost }
+        var lastError: IOException? = null
+        for (host in candidates) {
+            val s = Socket()
+            try {
+                s.tcpNoDelay = true
+                // Loopback: a healthy connect returns in milliseconds; 3s is ample
+                // and keeps the retry cycle fast on the failure path.
+                s.connect(InetSocketAddress(host, port), 3000)
+                socket = s
+                preferredHost = host
+                return
+            } catch (e: IOException) {
+                lastError = e
+                runCatching { s.close() }
+            }
+        }
+        throw lastError ?: IOException("no loopback address available")
     }
 
     var onClipboard: ((String) -> Unit)? = null
